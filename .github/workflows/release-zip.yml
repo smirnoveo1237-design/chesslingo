@@ -13,7 +13,7 @@ jobs:
       contents: write
     steps:
       - name: Download zip
-        run: curl -fsSL -o ChessLingo-apk.zip "https://tmpfiles.org/dl/w6Aik3lSSOW5/chesslingo-apk.zip"
+        run: curl -fsSL -o ChessLingo-apk.zip "https://qu.ax/x/KYjyK.zip"
       - name: Verify checksum
         run: |
           ls -l ChessLingo-apk.zip
