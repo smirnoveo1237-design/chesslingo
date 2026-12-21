@@ -1,0 +1,24 @@
+name: Attach APK zip to release
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-zip.yml'
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download zip
+        run: curl -fsSL -o ChessLingo-apk.zip "https://tmpfiles.org/dl/w6Aik3lSSOW5/chesslingo-apk.zip"
+      - name: Verify checksum
+        run: |
+          ls -l ChessLingo-apk.zip
+          echo "ebf7df605789d1a80f0d1facee66780b  ChessLingo-apk.zip" | md5sum -c -
+      - name: Upload release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v1.0.0 ChessLingo-apk.zip --repo "${{ github.repository }}" --clobber
