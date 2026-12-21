@@ -13,7 +13,8 @@ jobs:
       contents: write
     steps:
       - name: Download zip
-        run: curl -fsSL -o ChessLingo-apk.zip "https://qu.ax/x/KYjyK.zip"
+        run: |
+          curl -fsSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36" -e "https://qu.ax/KYjyK" -o ChessLingo-apk.zip "https://qu.ax/x/KYjyK.zip"
       - name: Verify checksum
         run: |
           ls -l ChessLingo-apk.zip
