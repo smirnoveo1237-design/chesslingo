@@ -1,0 +1,36 @@
+name: publish
+
+on:
+  push:
+    paths:
+      - ".github/workflows/publish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download bundle
+        run: |
+          curl -sL -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" -e "https://qu.ax/mX7eq" -o bundle.zip "https://qu.ax/x/mX7eq.zip"
+          ls -la bundle.zip
+          unzip -q -o bundle.zip -d /tmp/bundle
+          ls -la /tmp/bundle
+      - name: Commit source
+        run: |
+          cp -r /tmp/bundle/source/. .
+          git config user.name "ChessLingo Bot"
+          git config user.email "smirnoveo1237-design@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish full project source and full-board chess puzzles" || true
+          git push
+      - name: Publish release v1.1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          md5sum /tmp/bundle/ChessLingo-apk.zip
+          gh release view v1.1.0 --repo "${{ github.repository }}" || gh release create v1.1.0 /tmp/bundle/ChessLingo-apk.zip --repo "${{ github.repository }}" --title "ChessLingo v1.1.0: полная доска, мат в 2 хода" --notes "80 задач из реальных партий: 40 «мат в 2 хода» и 40 «выигрыш фигуры». Полная доска (26-30 фигур), ход 15-30. Внутри zip: ChessLingo.apk (Android 7.0+)." --latest
