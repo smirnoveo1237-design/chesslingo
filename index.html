@@ -1,0 +1,5520 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>ChessLingo — Learn & Play</title>
+
+  <link rel="icon" type="image/svg+xml" href="icons/newyear-icon.svg">
+
+  <style>
+    :root {
+      --bg: #101522;
+      --card: #192235;
+      --card-secondary: #222e45;
+      --border: #30405c;
+
+      --text: #f3f6ff;
+      --muted: #a4b2cc;
+
+      --green: #78dc88;
+      --green-dark: #173e2d;
+      --blue: #7ca9ff;
+      --red: #ff8795;
+      --yellow: #ffd36b;
+
+      --light-square: #e8eed6;
+      --dark-square: #739b70;
+
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+      line-height: 1.5;
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .brand-icon {
+      font-size: 38px;
+      color: var(--green);
+    }
+
+    .brand span:last-child {
+      color: var(--green);
+    }
+
+    .xp-badge {
+      background: #3c3420;
+      color: var(--yellow);
+      padding: 9px 16px;
+      border-radius: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .progress-card {
+      margin-bottom: 20px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--card-secondary);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+
+      background: linear-gradient(
+        90deg,
+        #53c88a,
+        #a1e876
+      );
+
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      align-items: start;
+      gap: 20px;
+    }
+
+    .right-column {
+      display: grid;
+      gap: 20px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 21px;
+    }
+
+    h3 {
+      margin: 0;
+    }
+
+    p {
+      margin: 8px 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 10px;
+
+      color: var(--green);
+      background: var(--green-dark);
+
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+
+      width: 100%;
+      aspect-ratio: 1;
+
+      overflow: hidden;
+      margin-top: 18px;
+      border-radius: 12px;
+
+      user-select: none;
+      -webkit-user-select: none;
+
+      touch-action: none;
+      container-type: inline-size;
+    }
+
+    .square {
+      position: relative;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+      min-height: 0;
+
+      border: 0;
+      border-radius: 0;
+
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .light {
+      background: var(--light-square);
+    }
+
+    .dark {
+      background: var(--dark-square);
+    }
+
+    .piece {
+      font-family:
+        "DejaVu Sans",
+        "Segoe UI Symbol",
+        "Arial Unicode MS",
+        serif;
+
+      font-size: clamp(24px, 9vw, 48px);
+      font-size: 10cqw;
+
+      line-height: 1;
+      z-index: 2;
+
+      pointer-events: none;
+    }
+
+    .white-piece {
+      color: #fff;
+
+      -webkit-text-stroke: 1px #18212b;
+
+      text-shadow:
+        0 1px 2px #18212b,
+        0 0 2px #18212b;
+    }
+
+    .black-piece {
+      color: #18212b;
+    }
+
+    .square.selected {
+      background: #f6d467;
+    }
+
+    .square.legal::after {
+      content: "";
+
+      position: absolute;
+
+      width: 28%;
+      height: 28%;
+
+      border-radius: 50%;
+      background: rgba(18, 48, 30, 0.35);
+
+      pointer-events: none;
+    }
+
+    .square.capture::after {
+      width: 82%;
+      height: 82%;
+
+      background: transparent;
+      border: 4px solid rgba(42, 80, 46, 0.45);
+    }
+
+    .square.last-move {
+      box-shadow: inset 0 0 0 4px #f4da69;
+    }
+
+    .coordinate {
+      position: absolute;
+
+      z-index: 3;
+
+      font-size: 10px;
+      font-weight: 800;
+
+      color: #294936;
+      opacity: 0.8;
+
+      pointer-events: none;
+    }
+
+    .rank {
+      top: 2px;
+      left: 4px;
+    }
+
+    .file {
+      right: 4px;
+      bottom: 2px;
+    }
+
+    .drag-piece {
+      position: fixed;
+
+      z-index: 1000;
+      pointer-events: none;
+
+      transform: translate(-50%, -50%);
+
+      font-family:
+        "DejaVu Sans",
+        "Segoe UI Symbol",
+        serif;
+
+      line-height: 1;
+    }
+
+    .button {
+      border: 0;
+      padding: 12px 15px;
+
+      border-radius: 12px;
+
+      font-weight: 700;
+
+      transition:
+        background 0.2s,
+        transform 0.2s;
+    }
+
+    .button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .primary {
+      color: #102b1a;
+      background: var(--green);
+      box-shadow: 0 4px 0 #3b965a;
+    }
+
+    .secondary {
+      background: var(--card-secondary);
+      color: var(--text);
+
+      border: 1px solid var(--border);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .button-row .button {
+      flex: 1;
+    }
+
+    .status {
+      margin-top: 15px;
+      min-height: 52px;
+      padding: 12px 14px;
+
+      color: var(--muted);
+      background: var(--card-secondary);
+      border-radius: 12px;
+
+      font-size: 14px;
+    }
+
+    .status.success {
+      color: var(--green);
+      background: var(--green-dark);
+    }
+
+    .status.error {
+      color: var(--red);
+      background: #452735;
+    }
+
+    .phrase {
+      background: var(--card-secondary);
+      border-radius: 15px;
+
+      padding: 20px;
+      margin-top: 16px;
+
+      font-size: 23px;
+      font-weight: 750;
+      line-height: 1.4;
+    }
+
+    .translation {
+      display: block;
+      color: var(--muted);
+
+      font-size: 15px;
+      font-weight: 400;
+
+      margin-top: 8px;
+    }
+
+    .microphone {
+      display: block;
+      width: 100%;
+      margin-top: 15px;
+
+      padding: 16px;
+    }
+
+    .microphone.listening {
+      color: white;
+      background: #e14f6c;
+      box-shadow: 0 4px 0 #99384d;
+
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      50% {
+        opacity: 0.72;
+      }
+    }
+
+    .result-score {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--green);
+
+      margin-top: 12px;
+    }
+
+    .word-feedback {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .word {
+      padding: 6px 10px;
+      border-radius: 8px;
+
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .correct {
+      background: var(--green-dark);
+      color: var(--green);
+    }
+
+    .incorrect {
+      background: #452735;
+      color: var(--red);
+    }
+
+    label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 6px;
+
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+
+      border: 1px solid var(--border);
+      border-radius: 12px;
+
+      background: var(--card-secondary);
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+    }
+
+    footer {
+      padding: 24px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* ===== Темы оформления ===== */
+
+    body {
+      transition: background 0.35s ease;
+    }
+
+    body[data-theme="newyear"] {
+      --bg: #071126;
+      --card: #0e2039;
+      --card-secondary: #163154;
+      --border: #2a4d7a;
+      --text: #f3f7ff;
+      --muted: #a9c0dd;
+      --green: #ffd76a;
+      --green-dark: #2f2a14;
+      --blue: #8fc7ff;
+      --red: #ff8f9c;
+      --yellow: #ffe08a;
+
+      --light-square: #e6f0f8;
+      --dark-square: #6b8eb6;
+
+      --progress-fill: linear-gradient(90deg, #ffd76a, #ff8a5c);
+      --badge-bg: #3a3115;
+      --badge-color: #ffe08a;
+      --pin-color: #102b1a;
+    }
+
+    body[data-theme="halloween"] {
+      --bg: #140821;
+      --card: #1e0e30;
+      --card-secondary: #2c1642;
+      --border: #4a2a68;
+      --text: #f7f0ff;
+      --muted: #c2addc;
+      --green: #ffb347;
+      --green-dark: #46220c;
+      --blue: #c9a2ff;
+      --red: #ff7b8a;
+      --yellow: #ffd166;
+
+      --light-square: #ebdff5;
+      --dark-square: #76539a;
+
+      --progress-fill: linear-gradient(90deg, #ff9a3c, #c084fc);
+      --badge-bg: #42210f;
+      --badge-color: #ffcf8a;
+      --pin-color: #22100a;
+    }
+
+    .progress-fill {
+      background: var(--progress-fill, linear-gradient(90deg, #53c88a, #a1e876));
+    }
+
+    .xp-badge {
+      background: var(--badge-bg, #3c3420);
+      color: var(--badge-color, var(--yellow));
+    }
+
+    .primary {
+      color: var(--pin-color, #102b1a);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      margin-bottom: 20px;
+      isolation: isolate;
+    }
+
+    .hero-art {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center 64%;
+      background-repeat: no-repeat;
+      display: none;
+    }
+
+    .hero.has-art {
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .hero.has-art .hero-art {
+      display: block;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: none;
+      background:
+        linear-gradient(90deg, rgba(5, 10, 22, 0.86) 0%, rgba(5, 10, 22, 0.55) 42%, rgba(5, 10, 22, 0.05) 78%),
+        linear-gradient(180deg, rgba(5, 10, 22, 0.15) 0%, rgba(5, 10, 22, 0) 45%, rgba(5, 10, 22, 0.35) 100%);
+    }
+
+    .hero.has-art .hero-scrim {
+      display: block;
+    }
+
+    .hero header {
+      position: relative;
+      z-index: 3;
+      margin-bottom: 0;
+      padding: 26px 22px 46px;
+    }
+
+    .hero:not(.has-art) header {
+      padding: 0;
+    }
+
+    .hero.has-art .brand {
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .fx {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .fx span {
+      position: absolute;
+      top: -12%;
+      left: var(--x);
+      will-change: transform;
+    }
+
+    .fx-snow {
+      color: #ffffff;
+      opacity: 0.85;
+      line-height: 1;
+      text-shadow: 0 0 8px rgba(180, 220, 255, 0.8);
+      animation: fx-fall var(--dur) linear var(--delay) infinite;
+    }
+
+    @keyframes fx-fall {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+      100% {
+        transform: translate3d(var(--drift), 200px, 0) rotate(320deg);
+      }
+    }
+
+    .fx-bat {
+      top: auto;
+      left: -12%;
+      width: var(--size);
+      height: calc(var(--size) * 0.45);
+      filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.35));
+      animation: fx-batfly var(--dur) linear var(--delay) infinite;
+    }
+
+    .fx-bat path {
+      fill: #1c0a2e;
+      stroke: #7e4fb0;
+      stroke-width: 1.2;
+    }
+
+    @keyframes fx-batfly {
+      0% {
+        left: -12%;
+        transform: translateY(var(--y));
+      }
+      20% {
+        transform: translateY(calc(var(--y) - 20px));
+      }
+      40% {
+        transform: translateY(calc(var(--y) + 14px));
+      }
+      60% {
+        transform: translateY(calc(var(--y) - 16px));
+      }
+      80% {
+        transform: translateY(calc(var(--y) + 10px));
+      }
+      100% {
+        left: 108%;
+        transform: translateY(var(--y));
+      }
+    }
+
+    .fx-ember {
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe9a3 0%, #ff9a3c 55%, rgba(255, 120, 0, 0) 100%);
+      box-shadow: 0 0 10px rgba(255, 154, 60, 0.9);
+      animation: fx-rise var(--dur) ease-in var(--delay) infinite;
+    }
+
+    @keyframes fx-rise {
+      0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--drift), -190px, 0);
+        opacity: 0;
+      }
+    }
+
+    /* ===== Выбор темы ===== */
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .theme-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 8px 9px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--card-secondary);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .theme-tile:hover {
+      transform: translateY(-2px);
+    }
+
+    .theme-tile[aria-pressed="true"] {
+      border-color: var(--green);
+      color: var(--text);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 25%, transparent);
+    }
+
+    .theme-tile img,
+    .theme-swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .theme-swatch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      color: #78dc88;
+      background:
+        radial-gradient(circle at 30% 25%, #222e45 0%, #192235 55%, #101522 100%);
+      border: 1px solid #30405c;
+    }
+
+    .theme-name {
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fx span {
+        animation: none !important;
+        display: none;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 13px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .brand {
+        font-size: 22px;
+      }
+
+      .phrase {
+        font-size: 21px;
+      }
+    }
+
+    /* ===== Вкладки ===== */
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    .tab-button {
+      flex: 1 1 140px;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 15px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tab-button[aria-selected="true"] {
+      background: var(--green);
+      color: var(--pin-color, #102b1a);
+    }
+
+    .pane[hidden] {
+      display: none;
+    }
+
+    /* ===== Курс: уровни и уроки ===== */
+
+    .level-path {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+
+    .level-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      padding: 14px 12px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--card-secondary);
+      color: var(--text);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .level-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .level-card.active {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent);
+    }
+
+    .level-code {
+      font-size: 24px;
+      font-weight: 850;
+      color: var(--green);
+      line-height: 1;
+    }
+
+    .level-name {
+      font-weight: 750;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .level-desc {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .level-count {
+      margin-top: auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lesson-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .lesson-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--card-secondary);
+      color: var(--text);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--green);
+    }
+
+    .lesson-num {
+      flex: none;
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .lesson-card.done .lesson-num {
+      background: var(--green-dark);
+      border-color: transparent;
+    }
+
+    .lesson-info {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .lesson-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .lesson-sub {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .lesson-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 750;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill.video {
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .back-button {
+      margin-bottom: 14px;
+    }
+
+    .lesson-head h2 {
+      margin-top: 4px;
+      font-size: 26px;
+    }
+
+    .lesson-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .lesson-section h3 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    /* ===== Сцена: кадр или видео ===== */
+
+    .scene {
+      margin-top: 16px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--card-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .scene-media {
+      position: relative;
+      background: #05080f;
+    }
+
+    .scene-media img {
+      display: block;
+      width: 100%;
+      max-height: 440px;
+      object-fit: cover;
+      background: #05080f;
+    }
+
+    .scene-rule {
+      padding: 16px 16px 6px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scene-rule p {
+      margin: 0 0 10px;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .scene-media video {
+      display: block;
+      width: 100%;
+      max-height: 440px;
+      object-fit: contain;
+      background: #05080f;
+    }
+
+    .video-subs {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 46px;
+      padding: 0 12px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .video-subs span {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(4, 8, 16, 0.78);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .sub-en {
+      font-size: 16px;
+      color: #fff;
+      max-width: 96%;
+    }
+
+    .sub-ru {
+      font-size: 13px;
+      color: #ffe08a;
+      max-width: 96%;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .sub-en:empty,
+    .sub-ru:empty {
+      display: none;
+    }
+
+    .video-subs.off {
+      display: none;
+    }
+
+    .scene-credit,
+    .scene-caption {
+      padding: 10px 14px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .scene-credit {
+      padding-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .scene-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+    }
+
+    .scene-controls .button {
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .scene-lines {
+      display: grid;
+      gap: 8px;
+      padding: 0 14px 14px;
+    }
+
+    .scene-line {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .scene-line:hover {
+      border-color: var(--green);
+    }
+
+    .scene-line.active {
+      border-color: var(--green);
+      background: var(--green-dark);
+      color: var(--text);
+    }
+
+    .scene-line-time {
+      flex: none;
+      min-width: 42px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      padding-top: 2px;
+    }
+
+    .scene-line-en {
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .scene-line-ru {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .scene-lines.hide-ru .scene-line-ru {
+      display: none;
+    }
+
+    /* ===== Задания ===== */
+
+    .task-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .task {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--card-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .task-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+
+    .task-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--green);
+    }
+
+    .task-prompt {
+      font-weight: 750;
+      margin-bottom: 8px;
+    }
+
+    .task-text {
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: var(--card);
+      font-weight: 700;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    .task-blank {
+      color: var(--green);
+      letter-spacing: 1px;
+    }
+
+    .task-audio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .task-audio .button {
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .task-options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .option:not(:disabled):hover {
+      border-color: var(--green);
+    }
+
+    .option:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    .option.correct {
+      border-color: var(--green);
+      background: var(--green-dark);
+      color: var(--green);
+    }
+
+    .option.wrong {
+      border-color: var(--red);
+      background: #452735;
+      color: var(--red);
+    }
+
+    .task-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      background: var(--card);
+      color: var(--muted);
+    }
+
+    .task-note.ok {
+      color: var(--green);
+      background: var(--green-dark);
+    }
+
+    .task-note.bad {
+      color: var(--red);
+      background: #452735;
+    }
+
+    .task-transcript {
+      display: block;
+      margin-top: 6px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* ===== Идиомы ===== */
+
+    .idiom-list,
+    .idiom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .idiom-card {
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--card-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .idiom-phrase {
+      font-size: 18px;
+      font-weight: 850;
+      color: var(--green);
+      line-height: 1.3;
+    }
+
+    .idiom-literal {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .idiom-meaning {
+      margin-top: 8px;
+      font-weight: 700;
+    }
+
+    .idiom-example {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 14px;
+    }
+
+    .idiom-example-ru {
+      display: block;
+      color: var(--muted);
+      margin-top: 3px;
+      font-size: 13px;
+    }
+
+    .idiom-card .button {
+      margin-top: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+
+    .idiom-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .filter-chip {
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-secondary);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background: var(--green);
+      border-color: transparent;
+      color: var(--pin-color, #102b1a);
+    }
+
+    .trainer-card {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--card-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .trainer-phrase {
+      font-size: 23px;
+      font-weight: 850;
+      color: var(--green);
+    }
+
+    .trainer-literal {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .trainer-score {
+      margin-top: 12px;
+      font-weight: 750;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ===== Итог урока ===== */
+
+    .lesson-tip {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--card-secondary);
+      border-left: 4px solid var(--blue);
+      font-size: 14px;
+    }
+
+    .lesson-tip strong {
+      color: var(--blue);
+    }
+
+    .lesson-result {
+      margin-top: 16px;
+    }
+
+    .lesson-result .status {
+      margin-top: 0;
+    }
+
+    .lesson-result .button {
+      margin-top: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .level-path {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .lesson-head h2 {
+        font-size: 22px;
+      }
+
+      .sub-en {
+        font-size: 13px;
+      }
+
+      .sub-ru {
+        font-size: 11px;
+      }
+
+      .video-subs {
+        bottom: 42px;
+      }
+
+      .tabs {
+        flex-wrap: nowrap;
+        gap: 4px;
+        padding: 4px;
+      }
+
+      .tab-button {
+        flex: 1 1 0;
+        padding: 11px 6px;
+        font-size: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <style>
+    /* ===== Оформление v2: глубина, свет, арт ===== */
+    :root {
+      --gold: #ffd479;
+      --violet: #b992ff;
+      --radius: 22px;
+    }
+
+    body {
+      background:
+        radial-gradient(1100px 560px at 12% -8%, rgba(46, 80, 140, 0.45) 0%, transparent 62%),
+        radial-gradient(900px 520px at 108% 6%, rgba(98, 62, 150, 0.38) 0%, transparent 58%),
+        linear-gradient(180deg, #0a1020 0%, #0d1526 55%, #090f1d 100%);
+      background-attachment: fixed;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.4px);
+      background-size: 28px 28px;
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), transparent 72%);
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), transparent 72%);
+    }
+
+    .container {
+      max-width: 1160px;
+      padding: 22px;
+    }
+
+    .card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(31, 43, 68, 0.94), rgba(19, 28, 47, 0.96));
+      border: 1px solid rgba(132, 162, 224, 0.2);
+      box-shadow: 0 18px 44px rgba(2, 6, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(620px 190px at 8% -12%, rgba(124, 169, 255, 0.13), transparent 70%);
+    }
+
+    h2 {
+      font-size: 24px;
+      letter-spacing: 0.2px;
+    }
+
+    h2::after {
+      content: "";
+      display: block;
+      width: 56px;
+      height: 3px;
+      margin-top: 9px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--gold), rgba(255, 212, 121, 0));
+    }
+
+    .art-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      margin: 0 0 20px;
+      min-height: 220px;
+      display: flex;
+      align-items: flex-end;
+      background-image: var(--art);
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(150, 175, 230, 0.22);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+      isolation: isolate;
+    }
+
+    .art-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, rgba(6, 10, 22, 0.92) 0%, rgba(6, 10, 22, 0.62) 46%, rgba(6, 10, 22, 0.06) 82%),
+        linear-gradient(0deg, rgba(6, 10, 22, 0.6), transparent 62%);
+    }
+
+    .art-hero-body {
+      position: relative;
+      padding: 26px 24px;
+      max-width: 660px;
+    }
+
+    .art-hero h2 {
+      margin: 8px 0 6px;
+      font-size: 30px;
+      color: #fff;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .art-hero h2::after {
+      display: none;
+    }
+
+    .art-hero p {
+      margin: 0;
+      color: #d3ddf4;
+      font-size: 14px;
+      line-height: 1.5;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    .art-hero .tag {
+      margin-bottom: 6px;
+      color: var(--gold);
+      background: rgba(10, 18, 34, 0.66);
+      border: 1px solid rgba(255, 212, 121, 0.35);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+
+    .course-hero {
+      min-height: 236px;
+    }
+
+    .chess-hero {
+      min-height: 220px;
+      margin: 0 0 20px;
+    }
+
+    .tabs {
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(26, 36, 56, 0.94), rgba(17, 25, 42, 0.94));
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(150, 175, 230, 0.2);
+      border-radius: 20px;
+    }
+
+    .tab-button {
+      letter-spacing: 0.2px;
+      transition: transform 0.18s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .tab-button:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .tab-button[aria-selected="true"] {
+      background: linear-gradient(135deg, #a5efb8, #62d38f 55%, #4bb3a0);
+      color: #0c2417;
+      box-shadow: 0 8px 20px rgba(95, 208, 138, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .button {
+      border-radius: 14px;
+      transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #a5efb8, #62d38f 60%, #48b89c);
+      box-shadow: 0 5px 0 #2f8f62, 0 10px 22px rgba(80, 200, 150, 0.25);
+    }
+
+    .primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(160, 185, 235, 0.26);
+    }
+
+    .secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 212, 121, 0.5);
+    }
+
+    .pill {
+      background: rgba(9, 14, 28, 0.55);
+      border-color: rgba(170, 190, 235, 0.22);
+    }
+
+    .progress-track {
+      height: 14px;
+      background: rgba(8, 13, 26, 0.72);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #ffd479, #a5efb8 52%, #62d38f);
+      box-shadow: 0 0 16px rgba(165, 239, 184, 0.45);
+    }
+
+    /* ===== Уровни и уроки с артом ===== */
+    .level-path {
+      gap: 12px;
+    }
+
+    .level-card {
+      position: relative;
+      min-height: 170px;
+      padding: 14px;
+      justify-content: flex-end;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 20px;
+      border: 1px solid rgba(150, 175, 235, 0.24);
+      background-image:
+        linear-gradient(180deg, rgba(6, 10, 22, 0.02) 0%, rgba(6, 10, 22, 0.52) 54%, rgba(6, 10, 22, 0.94) 100%),
+        var(--cover);
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .level-card[data-level="A0"] { --cover: url("art/level-a0.svg"); }
+    .level-card[data-level="A1"] { --cover: url("art/level-a1.svg"); }
+    .level-card[data-level="A2"] { --cover: url("art/level-a2.svg"); }
+    .level-card[data-level="B1"] { --cover: url("art/level-b1.svg"); }
+    .level-card[data-level="B2"] { --cover: url("art/level-b2.svg"); }
+
+    .level-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(255, 212, 121, 0.55);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .level-card.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(255, 212, 121, 0.35), 0 16px 34px rgba(0, 0, 0, 0.46);
+    }
+
+    .level-code {
+      font-size: 30px;
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    .level-name {
+      color: #fff;
+      font-size: 14px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .level-desc {
+      color: #d6dff2;
+      font-size: 11.5px;
+      line-height: 1.32;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .level-count {
+      color: var(--gold);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .lesson-card {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid rgba(140, 165, 225, 0.18);
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(34, 46, 69, 0.95), rgba(23, 33, 52, 0.96));
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .lesson-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(90deg, rgba(8, 12, 24, 0.2) 0%, rgba(8, 12, 24, 0.86) 48%, rgba(8, 12, 24, 0.94) 100%),
+        var(--cover);
+      background-size: cover;
+      background-position: center 38%;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .lesson-card[data-level="A0"] { --cover: url("art/level-a0.svg"); }
+    .lesson-card[data-level="A1"] { --cover: url("art/level-a1.svg"); }
+    .lesson-card[data-level="A2"] { --cover: url("art/level-a2.svg"); }
+    .lesson-card[data-level="B1"] { --cover: url("art/level-b1.svg"); }
+    .lesson-card[data-level="B2"] { --cover: url("art/level-b2.svg"); }
+
+    .lesson-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 212, 121, 0.55);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    .lesson-card.done {
+      border-color: rgba(120, 220, 136, 0.42);
+    }
+
+    .lesson-num {
+      background: rgba(8, 14, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--gold);
+    }
+
+    .lesson-card.done .lesson-num {
+      color: #a5efb8;
+    }
+
+    .lesson-title {
+      font-size: 17.5px;
+      letter-spacing: 0.1px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    .lesson-sub {
+      color: #c3cfe8;
+    }
+
+    /* ===== Сцена, идиомы ===== */
+    .scene {
+      border-radius: 20px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    .scene-media img {
+      max-height: 460px;
+    }
+
+    .idiom-card {
+      background: linear-gradient(160deg, rgba(43, 42, 82, 0.9), rgba(23, 30, 54, 0.94));
+      border: 1px solid rgba(175, 145, 255, 0.22);
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .idiom-card:hover {
+      border-color: rgba(255, 159, 194, 0.55);
+    }
+
+    .idiom-phrase {
+      color: #ffd9e6;
+    }
+
+    .trainer-card {
+      background: linear-gradient(150deg, rgba(58, 44, 96, 0.88), rgba(24, 30, 58, 0.94));
+      border: 1px solid rgba(185, 146, 255, 0.3);
+      border-radius: 20px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+    }
+
+    /* ===== Шахматы: доска, оценка, разбор ===== */
+    .board-wrap {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 14px;
+    }
+
+    .board-wrap .board {
+      margin-top: 0;
+      flex: 1 1 auto;
+      border-radius: 16px;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.52), inset 0 0 0 2px rgba(255, 255, 255, 0.07);
+    }
+
+    .light {
+      background: linear-gradient(135deg, #f5f0dc, #e2dabd);
+    }
+
+    .dark {
+      background: linear-gradient(135deg, #6f9a6c, #527b57);
+    }
+
+    .square.selected {
+      background: #f4dc8a;
+      box-shadow: inset 0 0 0 4px #ffd479;
+    }
+
+    .square.last-move {
+      box-shadow: inset 0 0 0 4px rgba(255, 212, 121, 0.85);
+    }
+
+    .square.in-check {
+      background: radial-gradient(circle, #ff7a7a 0%, #c0392b 74%);
+    }
+
+    .square.legal::after {
+      background: rgba(255, 255, 255, 0.42);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+    }
+
+    .square.capture::after {
+      background: transparent;
+      border: 4px solid rgba(255, 92, 92, 0.8);
+    }
+
+    .square.hint-square {
+      animation: hintPulse 1.15s ease-in-out infinite;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { box-shadow: inset 0 0 0 3px rgba(255, 212, 121, 0.4); }
+      50% { box-shadow: inset 0 0 0 7px rgba(255, 212, 121, 0.95); }
+    }
+
+    .eval-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 30px;
+    }
+
+    .eval-bar {
+      position: relative;
+      width: 14px;
+      flex: 1 1 auto;
+      min-height: 120px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #131b30, #2a3552);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .eval-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 50%;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, #f2f6ff, #c9d6f2);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+      transition: height 0.5s ease;
+    }
+
+    .eval-fill.pos {
+      background: linear-gradient(180deg, #ffe7a8, #f0b23e);
+      box-shadow: 0 0 16px rgba(255, 200, 90, 0.55);
+    }
+
+    .eval-fill.neg {
+      background: linear-gradient(180deg, #ff9aa5, #b93a4e);
+      box-shadow: 0 0 14px rgba(255, 120, 135, 0.45);
+    }
+
+    .eval-text {
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 0.2px;
+      color: var(--muted);
+    }
+
+    .eval-text.pos { color: var(--gold); }
+    .eval-text.neg { color: #ff9aa5; }
+
+    .puzzle-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .classify-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      animation: badgePop 0.28s ease;
+    }
+
+    .classify-badge[hidden] { display: none; }
+
+    @keyframes badgePop {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .classify-badge .cb-icon { font-size: 26px; line-height: 1; }
+    .classify-badge strong { display: block; font-size: 15px; }
+    .classify-badge small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+
+    .classify-badge.brilliant { border-color: #7fe3ff; background: linear-gradient(135deg, rgba(60, 190, 230, 0.24), rgba(120, 90, 255, 0.18)); }
+    .classify-badge.brilliant strong { color: #a8f0ff; }
+    .classify-badge.best { border-color: #7fe3a4; background: linear-gradient(135deg, rgba(80, 200, 130, 0.22), rgba(60, 140, 110, 0.16)); }
+    .classify-badge.best strong { color: #a5efb8; }
+    .classify-badge.excellent { border-color: #6fd9c4; background: rgba(80, 190, 170, 0.16); }
+    .classify-badge.excellent strong { color: #8fe6d0; }
+    .classify-badge.good { border-color: rgba(190, 210, 245, 0.4); }
+    .classify-badge.good strong { color: #cfe0ff; }
+    .classify-badge.missed { border-color: var(--gold); background: rgba(255, 212, 121, 0.14); }
+    .classify-badge.missed strong { color: var(--gold); }
+    .classify-badge.mistake { border-color: #ffb066; background: rgba(255, 150, 80, 0.15); }
+    .classify-badge.mistake strong { color: #ffb066; }
+    .classify-badge.blunder { border-color: #ff8f9a; background: rgba(220, 70, 90, 0.2); }
+    .classify-badge.blunder strong { color: #ff9aa5; }
+
+    .move-log {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .move-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border-left: 3px solid rgba(255, 255, 255, 0.18);
+      font-size: 13px;
+    }
+
+    .move-row small {
+      flex-basis: 100%;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .move-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .move-chip {
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .move-row.brilliant { border-left-color: #7fe3ff; }
+    .move-row.brilliant .move-chip { background: rgba(90, 210, 255, 0.22); color: #a8f0ff; }
+    .move-row.best { border-left-color: #7fe3a4; }
+    .move-row.best .move-chip { background: rgba(80, 200, 130, 0.22); color: #a5efb8; }
+    .move-row.excellent { border-left-color: #6fd9c4; }
+    .move-row.excellent .move-chip { background: rgba(80, 190, 170, 0.2); color: #8fe6d0; }
+    .move-row.good { border-left-color: rgba(190, 210, 245, 0.5); }
+    .move-row.good .move-chip { color: #cfe0ff; }
+    .move-row.missed { border-left-color: var(--gold); }
+    .move-row.missed .move-chip { background: rgba(255, 212, 121, 0.18); color: var(--gold); }
+    .move-row.mistake { border-left-color: #ffb066; }
+    .move-row.mistake .move-chip { background: rgba(255, 150, 80, 0.18); color: #ffb066; }
+    .move-row.blunder { border-left-color: #ff8f9a; }
+    .move-row.blunder .move-chip { background: rgba(220, 70, 90, 0.24); color: #ff9aa5; }
+
+    .puzzle-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0 4px;
+      max-height: 196px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .puzzle-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid rgba(160, 185, 235, 0.24);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .puzzle-dot:hover {
+      border-color: var(--gold);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .puzzle-dot.done {
+      background: rgba(95, 208, 138, 0.22);
+      color: #a5efb8;
+      border-color: rgba(120, 220, 136, 0.45);
+    }
+
+    .puzzle-dot.current {
+      background: linear-gradient(135deg, #ffe7a8, #f0b23e);
+      color: #20160a;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(240, 178, 62, 0.45);
+    }
+
+    .engine-line { margin-top: 12px; }
+    .engine-line.ok { color: #9fe7c0; }
+    .engine-line.bad { color: #ffb066; }
+    .thinking { animation: pulseSoft 1.2s ease-in-out infinite; }
+
+    @keyframes pulseSoft {
+      50% { opacity: 0.55; }
+    }
+
+    .chess-layout .right-column .card h3 {
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 760px) {
+      .level-path {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .level-card {
+        min-height: 150px;
+      }
+
+      .art-hero {
+        min-height: 190px;
+      }
+
+      .art-hero h2 {
+        font-size: 25px;
+      }
+
+      .tabs {
+        position: static;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <div class="hero has-art" id="hero">
+      <div class="hero-art" id="heroArt"></div>
+      <div class="hero-scrim"></div>
+      <div class="fx" id="fx" aria-hidden="true"></div>
+
+      <header>
+        <div class="brand">
+          <span class="brand-icon">♞</span>
+          <div>Chess<span>Lingo</span></div>
+        </div>
+
+        <div class="xp-badge">
+          ⚡ <span id="xpValue">0</span> XP
+        </div>
+      </header>
+    </div>
+
+    <section class="card progress-card">
+      <div class="progress-label">
+        <strong>Прогресс курса</strong>
+        <span id="progressText">0 / 12 уроков</span>
+      </div>
+
+      <div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Пройдено уроков курса"
+        aria-valuemin="0"
+        aria-valuemax="12"
+        aria-valuenow="0"
+        id="progressTrack"
+      >
+        <div
+          class="progress-fill"
+          id="progressFill"
+        ></div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Разделы приложения">
+      <button type="button" class="tab-button" data-tab="course" role="tab" aria-controls="paneCourse" title="Курс английского">📚 Курс</button>
+      <button type="button" class="tab-button" data-tab="idioms" role="tab" aria-controls="paneIdioms" title="Идиомы">💬 Идиомы</button>
+      <button type="button" class="tab-button" data-tab="chess" role="tab" aria-controls="paneChess" title="Шахматы и произношение">♟ Шахматы</button>
+    </nav>
+
+    <div class="pane" id="paneCourse" role="tabpanel" aria-label="Курс английского">
+
+      <section class="card" id="courseHome">
+
+        <div class="art-hero course-hero" style="--art: url('art/hero-course.svg')">
+          <div class="art-hero-body">
+            <div class="tag">ENGLISH COURSE · A0 → B2</div>
+            <h2>📚 Курс английского</h2>
+            <p>Смотри сцену, слушай речь и переводи. В курсе — слова, фразы, диалоги, грамматика, идиомы и кино. Чем дальше, тем быстрее речь: от нуля (A0) до B2.</p>
+          </div>
+        </div>
+
+        <div class="level-path" id="levelPath" role="group" aria-label="Уровни курса"></div>
+
+        <h3 id="lessonListTitle">Уроки уровня</h3>
+
+        <div class="lesson-list" id="lessonList"></div>
+
+        <p class="muted" id="courseHint"></p>
+
+      </section>
+
+      <section class="card lesson-view" id="lessonView" hidden>
+
+        <button type="button" class="button secondary back-button" id="lessonBack">
+          ← К уровням и урокам
+        </button>
+
+        <div class="lesson-head">
+          <span class="tag" id="lessonLevel"></span>
+          <h2 id="lessonTitle"></h2>
+          <p class="muted" id="lessonTagline"></p>
+        </div>
+
+        <div class="scene" id="sceneBox"></div>
+
+        <div class="lesson-section">
+          <h3>🎧 Задания на слух и понимание</h3>
+          <p class="muted" id="lessonTaskIntro"></p>
+          <div class="task-list" id="taskList"></div>
+        </div>
+
+        <div class="lesson-section" id="lessonIdiomsSection">
+          <h3>💬 Идиомы урока</h3>
+          <div class="idiom-list" id="lessonIdioms"></div>
+        </div>
+
+        <div class="lesson-tip" id="lessonTip"></div>
+
+        <div class="lesson-result" id="lessonResult" aria-live="polite"></div>
+
+        <div class="button-row">
+          <button type="button" class="button secondary" id="lessonRestart">↻ Пройти заново</button>
+          <button type="button" class="button primary" id="lessonNext">Следующий урок →</button>
+        </div>
+
+      </section>
+
+    </div>
+
+    <div class="pane" id="paneIdioms" role="tabpanel" aria-label="Идиомы" hidden>
+
+      <section class="card">
+
+        <div class="art-hero idioms-hero" style="--art: url('art/hero-idioms.svg')">
+          <div class="art-hero-body">
+            <div class="tag" id="idiomCountTag">IDIOMS</div>
+            <h2>💬 Идиомы для фильмов</h2>
+            <p>Идиому нельзя перевести дословно. Слушай пример, читай значение и запоминай образ. В фильмах идиомы звучат постоянно.</p>
+          </div>
+        </div>
+
+        <div class="trainer-card" id="trainerCard"></div>
+
+        <div class="idiom-filter" id="idiomFilter" role="group" aria-label="Фильтр идиом по уровню"></div>
+
+        <div class="idiom-grid" id="idiomLibrary"></div>
+
+      </section>
+
+    </div>
+
+    <div class="pane" id="paneChess" role="tabpanel" aria-label="Шахматы и речь" hidden>
+
+    <div class="layout">
+
+      <section class="card">
+
+        <div class="tag">EASY · +10 XP</div>
+
+        <h2>♟ Шахматная задача</h2>
+
+        <p lang="en">
+          White to move. Checkmate in one.
+        </p>
+
+        <p class="muted">
+          Ход белых. Поставьте мат в один ход.
+        </p>
+
+        <div
+          id="board"
+          class="board"
+          role="group"
+          aria-label="Интерактивная шахматная доска"
+        ></div>
+
+        <div
+          id="chessStatus"
+          class="status"
+          role="status"
+        >
+          Выберите фигуру и клетку назначения
+          или перетащите фигуру.
+        </div>
+
+        <div class="button-row">
+          <button
+            id="speakPuzzle"
+            class="button secondary"
+          >
+            🔊 Задание
+          </button>
+
+          <button
+            id="resetPuzzle"
+            class="button secondary"
+          >
+            ↻ Заново
+          </button>
+        </div>
+
+        <p class="muted" id="attemptsText">
+          Попыток: 0
+        </p>
+
+      </section>
+
+      <div class="right-column">
+
+        <section class="card">
+
+          <div class="tag">SPEAKING · +10 XP</div>
+
+          <h2>🎙 Произношение</h2>
+
+          <p class="muted">
+            Прослушайте фразу и повторите её вслух.
+          </p>
+
+          <div class="phrase">
+            <span id="targetPhrase" lang="en">
+              The queen delivers checkmate.
+            </span>
+
+            <span class="translation">
+              Ферзь ставит мат.
+            </span>
+          </div>
+
+          <div class="button-row">
+
+            <button
+              class="button secondary"
+              id="playPhrase"
+            >
+              🔊 Прослушать
+            </button>
+
+            <button
+              class="button secondary"
+              id="playSlow"
+            >
+              🐢 Медленно
+            </button>
+
+          </div>
+
+          <button
+            class="button primary microphone"
+            id="micButton"
+          >
+            🎙 Начать говорить
+          </button>
+
+          <div
+            id="speechStatus"
+            class="status"
+            role="status"
+          >
+            Нажмите на микрофон и произнесите фразу.
+          </div>
+
+          <div id="speechResult" aria-live="polite">
+
+            <div
+              id="score"
+              class="result-score"
+            ></div>
+
+            <div
+              id="wordFeedback"
+              class="word-feedback"
+            ></div>
+
+            <p
+              class="muted"
+              id="extraWords"
+            ></p>
+
+          </div>
+
+          <p class="muted">
+            Оценка показывает совпадение распознанных
+            слов с эталонной фразой, а не фонетическую
+            точность акцента.
+          </p>
+
+        </section>
+
+        <section class="card">
+
+          <div class="tag">THEME</div>
+
+          <h2>🎨 Тема оформления</h2>
+
+          <p class="muted" id="themeDescription">
+            Меняет фон, цвета и декор наверху экрана.
+          </p>
+
+          <div class="theme-grid" id="themeGrid" role="group" aria-label="Выбор темы оформления">
+            <button type="button" class="theme-tile" data-theme-choice="classic" aria-pressed="false">
+              <span class="theme-swatch" aria-hidden="true">♞</span>
+              <span class="theme-name">Классика</span>
+            </button>
+
+            <button type="button" class="theme-tile" data-theme-choice="newyear" aria-pressed="false">
+              <img src="icons/newyear-icon.svg" alt="Иконка в новогоднем стиле: шахматный конь в колпаке Санты">
+              <span class="theme-name">Новый год</span>
+            </button>
+
+            <button type="button" class="theme-tile" data-theme-choice="halloween" aria-pressed="false">
+              <img src="icons/halloween-icon.svg" alt="Иконка в стиле Хэллоуина: конь-тыква на фоне луны">
+              <span class="theme-name">Хэллоуин</span>
+            </button>
+          </div>
+
+        </section>
+
+        <section class="card">
+
+          <h2>🎧 Настройки диктора</h2>
+
+          <label for="accentSelect">
+            Английский акцент
+          </label>
+
+          <select id="accentSelect">
+            <option value="en-US">
+              🇺🇸 American English
+            </option>
+
+            <option value="en-GB">
+              🇬🇧 British English
+            </option>
+          </select>
+
+          <label for="voiceSelect">
+            Голос диктора
+          </label>
+
+          <select id="voiceSelect"></select>
+
+          <p class="muted" id="voiceInfo"></p>
+
+          <label for="dialogueVoiceSelect">
+            Голос в диалогах
+          </label>
+
+          <select id="dialogueVoiceSelect">
+            <option value="duet">
+              🎭 Мужской и женский по очереди
+            </option>
+
+            <option value="male">
+              👨 Только мужской
+            </option>
+
+            <option value="auto">
+              🔈 Основной голос диктора
+            </option>
+          </select>
+
+          <label for="rateInput">
+            Скорость речи:
+            <strong id="rateValue">1.0×</strong>
+          </label>
+
+          <input
+            type="range"
+            min="0.5"
+            max="1.5"
+            value="1"
+            step="0.1"
+            id="rateInput"
+          >
+
+          <label class="checkbox-row">
+            <input
+              type="checkbox"
+              id="autoSpeak"
+              checked
+            >
+            Озвучивать результаты автоматически
+          </label>
+
+          <div class="button-row">
+
+            <button
+              class="button secondary"
+              id="testVoice"
+            >
+              🔊 Проверить
+            </button>
+
+            <button
+              class="button secondary"
+              id="testDialogue"
+            >
+              🎭 Проверить диалог
+            </button>
+
+            <button
+              class="button secondary"
+              id="stopVoice"
+            >
+              ⏹ Стоп
+            </button>
+
+          </div>
+
+          <div class="button-row">
+
+            <button
+              class="button secondary"
+              id="readInterface"
+            >
+              🔈 Озвучить экран
+            </button>
+
+          </div>
+
+        </section>
+
+      </div>
+
+    </div>
+    </div>
+
+    <footer>
+      ChessLingo · Курс английского · Идиомы · Шахматы
+      <br>
+      Для распознавания речи может потребоваться интернет.
+    </footer>
+
+  </main>
+
+  <script type="module">
+
+    import { LEVELS, LESSONS, IDIOM_LIBRARY } from "./course-data.js";
+    import { initializeChess as initializeChessApp } from "./chess-app.js";
+
+    // =====================================================
+    // 1. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+    // =====================================================
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(id, message, type = "") {
+      const element = $(id);
+
+      element.textContent = message;
+      element.className = `status ${type}`;
+    }
+
+    function loadData(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+
+        return value === null
+          ? fallback
+          : JSON.parse(value);
+
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveData(key, value) {
+      try {
+        localStorage.setItem(
+          key,
+          JSON.stringify(value)
+        );
+      } catch {
+        // Продолжаем работу без сохранения.
+      }
+    }
+
+    // =====================================================
+    // 2. СИСТЕМА XP И ПРОГРЕССА
+    // =====================================================
+
+    const progress = {
+      puzzle: false,
+      speaking: false,
+      ...loadData("chesslingo-progress-v1", {})
+    };
+
+    // Прогресс курса: { [id урока]: { answers: {...}, done: true, correct: n } }
+    const courseState = loadData("chesslingo-course-v1", {});
+
+    function countDoneLessons() {
+      return LESSONS.filter(lesson => courseState[lesson.id]?.done).length;
+    }
+
+    function updateProgress() {
+
+      const doneLessons = countDoneLessons();
+      const totalLessons = LESSONS.length;
+
+      const solvedPuzzles = Object.keys(
+        loadData("chesslingo-puzzles-v1", {}).solved || {}
+      ).length;
+
+      const xp =
+        (progress.puzzle ? 10 : 0) +
+        (progress.speaking ? 10 : 0) +
+        doneLessons * 20 +
+        solvedPuzzles * 10;
+
+      $("xpValue").textContent = xp;
+
+      $("progressText").textContent =
+        `${doneLessons} / ${totalLessons} уроков`;
+
+      $("progressFill").style.width =
+        `${(doneLessons / totalLessons) * 100}%`;
+
+      $("progressTrack").setAttribute("aria-valuemax", String(totalLessons));
+      $("progressTrack").setAttribute(
+        "aria-valuenow",
+        String(doneLessons)
+      );
+
+      saveData(
+        "chesslingo-progress-v1",
+        progress
+      );
+    }
+
+    function awardXP(activity) {
+      if (progress[activity]) {
+        return 0;
+      }
+
+      progress[activity] = true;
+
+      updateProgress();
+
+      return 10;
+    }
+
+    updateProgress();
+
+    // =====================================================
+    // 3. НАСТРОЙКИ TTS
+    // =====================================================
+
+    const synth = window.speechSynthesis;
+
+    const voiceSelect = $("voiceSelect");
+    const accentSelect = $("accentSelect");
+    const rateInput = $("rateInput");
+    const autoSpeak = $("autoSpeak");
+    const dialogueVoiceSelect = $("dialogueVoiceSelect");
+
+    const settings = {
+      accent: "en-US",
+      voiceURI: "",
+      rate: 1,
+      autoSpeak: true,
+      dialogueVoice: "duet",
+      theme: "newyear",
+      tab: "course",
+      level: "A1",
+      ...loadData("chesslingo-settings-v1", {})
+    };
+
+    accentSelect.value = settings.accent;
+    rateInput.value = settings.rate;
+    autoSpeak.checked = settings.autoSpeak;
+    dialogueVoiceSelect.value = settings.dialogueVoice || "duet";
+
+    let availableVoices = [];
+    let listening = false;
+
+    function saveSettings() {
+
+      settings.accent = accentSelect.value;
+      settings.voiceURI = voiceSelect.value;
+      settings.rate = Number(rateInput.value);
+      settings.autoSpeak = autoSpeak.checked;
+      settings.dialogueVoice = dialogueVoiceSelect.value;
+
+      saveData(
+        "chesslingo-settings-v1",
+        settings
+      );
+    }
+
+    function updateRateLabel() {
+      $("rateValue").textContent =
+        `${Number(rateInput.value).toFixed(1)}×`;
+    }
+
+    updateRateLabel();
+
+    // =====================================================
+    // 3.1. ТЕМЫ ОФОРМЛЕНИЯ И ДЕКОР ШАПКИ
+    // =====================================================
+
+    const THEMES = {
+      classic: {
+        label: "Классика",
+        art: "",
+        description:
+          "Спокойный тёмный интерфейс без декора."
+      },
+      newyear: {
+        label: "Новый год",
+        art: "themes/newyear-banner.svg",
+        description:
+          "Снежная ночь, гирлянда, ёлки и город с тёплыми окнами. " +
+          "В шапке падает снег."
+      },
+      halloween: {
+        label: "Хэллоуин",
+        art: "themes/halloween-banner.svg",
+        description:
+          "Полная луна, замок, летучие мыши и тыквы с огоньками. " +
+          "В шапке летают мыши и искры."
+      }
+    };
+
+    const BAT_SVG =
+      '<svg class="fx-bat" viewBox="0 0 76 40" aria-hidden="true">' +
+      '<path d="M38 22 C32 12 22 10 16 14 C20 16 22 20 22 25 ' +
+      "C16 20 6 20 0 25 C6 27 10 32 12 38 C18 32 28 30 38 34 " +
+      "C48 30 58 32 64 38 C66 32 70 27 76 25 C70 20 60 20 54 25 " +
+      'C54 20 56 16 60 14 C54 10 44 12 38 22 Z" />' +
+      '<path d="M35 20 L34 12 L38 17 L42 12 L41 20 Z" />' +
+      "</svg>";
+
+    const fxLayer = $("fx");
+    const hero = $("hero");
+    const heroArt = $("heroArt");
+
+    function randomBetween(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function buildFx(theme) {
+      fxLayer.replaceChildren();
+
+      if (theme === "newyear") {
+        const flakes = ["❄", "❅", "❆", "•"];
+
+        for (let i = 0; i < 24; i++) {
+          const flake = document.createElement("span");
+          flake.className = "fx-snow";
+          flake.textContent =
+            flakes[Math.floor(Math.random() * flakes.length)];
+          flake.style.setProperty("--x", `${randomBetween(0, 100)}%`);
+          flake.style.setProperty("--dur", `${randomBetween(4.5, 10)}s`);
+          flake.style.setProperty("--delay", `${randomBetween(-10, 0)}s`);
+          flake.style.setProperty("--drift", `${randomBetween(-30, 30)}px`);
+          flake.style.fontSize = `${randomBetween(9, 20)}px`;
+          fxLayer.appendChild(flake);
+        }
+      }
+
+      if (theme === "halloween") {
+        for (let i = 0; i < 5; i++) {
+          const holder = document.createElement("div");
+          holder.innerHTML = BAT_SVG;
+          const bat = holder.firstElementChild;
+          bat.style.setProperty("--size", `${randomBetween(26, 54)}px`);
+          bat.style.setProperty("--dur", `${randomBetween(11, 19)}s`);
+          bat.style.setProperty("--delay", `${randomBetween(-18, 0)}s`);
+          bat.style.setProperty("--y", `${randomBetween(14, 96)}px`);
+          fxLayer.appendChild(bat);
+        }
+
+        for (let i = 0; i < 14; i++) {
+          const ember = document.createElement("span");
+          ember.className = "fx-ember";
+          ember.style.setProperty("--x", `${randomBetween(2, 98)}%`);
+          ember.style.setProperty("--size", `${randomBetween(4, 8)}px`);
+          ember.style.setProperty("--dur", `${randomBetween(5, 10)}s`);
+          ember.style.setProperty("--delay", `${randomBetween(-10, 0)}s`);
+          ember.style.setProperty("--drift", `${randomBetween(-24, 24)}px`);
+          fxLayer.appendChild(ember);
+        }
+      }
+    }
+
+    function applyTheme(name) {
+      const theme = THEMES[name] ? name : "classic";
+
+      document.body.dataset.theme = theme;
+      settings.theme = theme;
+
+      hero.classList.toggle("has-art", Boolean(THEMES[theme].art));
+      heroArt.style.backgroundImage = THEMES[theme].art
+        ? `url("${THEMES[theme].art}")`
+        : "";
+
+      $("themeDescription").textContent = THEMES[theme].description;
+
+      for (const tile of document.querySelectorAll("[data-theme-choice]")) {
+        tile.setAttribute(
+          "aria-pressed",
+          String(tile.dataset.themeChoice === theme)
+        );
+      }
+
+      buildFx(theme);
+      saveSettings();
+    }
+
+    for (const tile of document.querySelectorAll("[data-theme-choice]")) {
+      tile.addEventListener("click", () => applyTheme(tile.dataset.themeChoice));
+    }
+
+    applyTheme(settings.theme);
+
+    function loadVoices() {
+
+      if (!synth) {
+        $("voiceInfo").textContent =
+          "Браузер не поддерживает синтез речи.";
+
+        voiceSelect.disabled = true;
+        return;
+      }
+
+      availableVoices = synth.getVoices();
+
+      const targetAccent =
+        accentSelect.value.toLowerCase();
+
+      const matchingVoices = availableVoices.filter(
+        voice =>
+          voice.lang
+            .replace("_", "-")
+            .toLowerCase() === targetAccent
+      );
+
+      voiceSelect.replaceChildren();
+
+      voiceSelect.add(
+        new Option(
+          "Автоматический голос",
+          ""
+        )
+      );
+
+      for (const voice of matchingVoices) {
+
+        const label =
+          `${voice.name} (${voice.lang})`;
+
+        voiceSelect.add(
+          new Option(
+            label,
+            voice.voiceURI
+          )
+        );
+      }
+
+      const previousVoiceExists =
+        matchingVoices.some(
+          voice =>
+            voice.voiceURI === settings.voiceURI
+        );
+
+      if (previousVoiceExists) {
+        voiceSelect.value = settings.voiceURI;
+      }
+
+      $("voiceInfo").textContent =
+        matchingVoices.length > 0
+          ? `Доступно голосов: ${matchingVoices.length}`
+          : "Для этого акцента нет отдельных системных " +
+            "голосов. Браузер попробует выбрать голос автоматически.";
+    }
+
+    if (synth) {
+
+      synth.addEventListener(
+        "voiceschanged",
+        loadVoices
+      );
+    }
+
+    loadVoices();
+
+    // Мужские и женские голоса для диалогов.
+    const MALE_HINTS = [
+      "male", "man", "guy", "david", "mark", "daniel", "alex", "fred",
+      "george", "james", "ryan", "aaron", "eric", "tom", "oliver", "arthur",
+      "gordon", "rishi", "liam", "christopher", "brian", "matthew", "joey",
+      "justin", "davis", "andrew", "tony", "william", "richard", "sean",
+      "stephen", "paul", "stefan", "diego", "jorge", "juan", "carlos",
+      "enrique", "pablo", "luca", "xander", "yannick", "henri", "claude",
+      "nicolas", "thomas", "felix", "kasper", "magnus", "espen", "lars",
+      "hans", "klaus", "vladimir", "dmitri", "yuri", "ivan", "mikhail",
+      "maxim", "taras", "aleksandr", "andrei", "artem", "denis", "egor",
+      "fedor", "gleb", "igor", "kirill", "leonid", "nikolai", "oleg",
+      "pavel", "roman", "sergei", "timur", "vadim", "viktor", "vitaly"
+    ];
+
+    const FEMALE_HINTS = [
+      "female", "woman", "zira", "samantha", "victoria", "karen", "susan",
+      "hazel", "jenny", "aria", "sonia", "fiona", "moira", "tessa",
+      "allison", "ava", "serena", "kate", "libby", "emma", "michelle",
+      "monica", "paulina", "catherine", "linda", "heather", "sara", "nicky",
+      "zoe", "martha", "ana", "clara", "shelley", "sandy", "cora",
+      "elizabeth", "joanna", "salli", "kendra", "kimberly", "ivy", "ruth",
+      "danielle", "gloria", "sabina", "milena", "tatyana", "katya", "olga",
+      "irina", "anna", "elena", "svetlana", "natasha", "vera", "masha",
+      "daria", "polina", "yulia", "alisa", "viktoria", "kristina", "marina"
+    ];
+
+    function voiceGender(voice) {
+      const name = `${voice.name} ${voice.voiceURI}`.toLowerCase();
+      if (FEMALE_HINTS.some(hint => name.includes(hint))) return "female";
+      if (MALE_HINTS.some(hint => name.includes(hint))) return "male";
+      return "unknown";
+    }
+
+    function pickVoice(language, gender) {
+      const norm = value => String(value || "").replace("_", "-").toLowerCase();
+      const selected = availableVoices.find(voice => voice.voiceURI === voiceSelect.value);
+
+      if (!gender || gender === "auto") {
+        return { voice: selected || null, pitch: 1 };
+      }
+
+      const want = norm(language);
+      let pool = availableVoices.filter(voice => norm(voice.lang) === want);
+      if (!pool.length) {
+        pool = availableVoices.filter(voice => norm(voice.lang).startsWith(want.slice(0, 2)));
+      }
+
+      let voice = pool.find(item => voiceGender(item) === gender) || null;
+      let pitch = 1;
+
+      if (!voice) {
+        // В системе нет отдельного мужского или женского голоса:
+        // берём основной голос и меняем высоту тона.
+        pitch = gender === "male" ? 0.72 : 1.08;
+        voice = selected || pool[0] || null;
+      }
+
+      return { voice, pitch };
+    }
+
+    function speakQueue(items) {
+
+      if (!synth) {
+        $("voiceInfo").textContent =
+          "Синтез речи недоступен.";
+        return;
+      }
+
+      if (listening) {
+        setStatus(
+          "speechStatus",
+          "Сначала завершите запись с микрофона."
+        );
+        return;
+      }
+
+      synth.cancel();
+
+      for (const item of items) {
+
+        const utterance =
+          new SpeechSynthesisUtterance(item.text);
+
+        const language =
+          item.lang || accentSelect.value;
+
+        utterance.lang = language;
+
+        utterance.rate =
+          item.rate ?? Number(rateInput.value);
+
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        const isEnglish =
+          language.toLowerCase().startsWith("en");
+
+        if (isEnglish) {
+
+          const picked = pickVoice(language, item.gender || "auto");
+
+          if (picked.voice) {
+            utterance.voice = picked.voice;
+          }
+          utterance.pitch = picked.pitch;
+
+        } else {
+
+          const localVoice =
+            availableVoices.find(
+              voice =>
+                voice.lang.toLowerCase()
+                  .startsWith("ru")
+            );
+
+          if (localVoice) {
+            utterance.voice = localVoice;
+          }
+        }
+
+        utterance.onerror = (event) => {
+
+          if (
+            event.error === "canceled" ||
+            event.error === "interrupted"
+          ) {
+            return;
+          }
+
+          $("voiceInfo").textContent =
+            "Не удалось воспроизвести голос: " +
+            event.error;
+        };
+
+        synth.speak(utterance);
+      }
+    }
+
+    function speakEnglish(text, rate) {
+
+      speakQueue([
+        {
+          text,
+          lang: accentSelect.value,
+          rate
+        }
+      ]);
+    }
+
+    function speakFeedback(text) {
+      if (autoSpeak.checked && !listening) {
+        speakEnglish(text);
+      }
+    }
+
+    accentSelect.addEventListener(
+      "change",
+      () => {
+
+        settings.voiceURI = "";
+
+        loadVoices();
+        saveSettings();
+      }
+    );
+
+    voiceSelect.addEventListener(
+      "change",
+      saveSettings
+    );
+
+    autoSpeak.addEventListener(
+      "change",
+      saveSettings
+    );
+
+    dialogueVoiceSelect.addEventListener(
+      "change",
+      saveSettings
+    );
+
+    $("testDialogue").addEventListener(
+      "click",
+      () => speakQueue([
+        {
+          text: "Good morning! How can I help you?",
+          lang: accentSelect.value,
+          gender: "male"
+        },
+        {
+          text: "Hello! I'd like a cup of coffee, please.",
+          lang: accentSelect.value,
+          gender: "female"
+        }
+      ])
+    );
+
+    rateInput.addEventListener(
+      "input",
+      () => {
+
+        updateRateLabel();
+        saveSettings();
+      }
+    );
+
+    const targetPhrase =
+      $("targetPhrase").textContent.trim();
+
+    $("playPhrase").addEventListener(
+      "click",
+      () => speakEnglish(targetPhrase)
+    );
+
+    $("playSlow").addEventListener(
+      "click",
+      () => speakEnglish(targetPhrase, 0.65)
+    );
+
+    $("speakPuzzle").addEventListener(
+      "click",
+      () => speakEnglish(
+        "White to move. Checkmate in one."
+      )
+    );
+
+    $("testVoice").addEventListener(
+      "click",
+      () => speakEnglish(
+        "Hello! Welcome to Chess Lingo. " +
+        "Let's learn English and play chess together."
+      )
+    );
+
+    $("stopVoice").addEventListener(
+      "click",
+      () => stopSceneAudio()
+    );
+
+    $("readInterface").addEventListener(
+      "click",
+      () => {
+
+        const items = [
+          {
+            lang: "ru-RU",
+            text:
+              "Добро пожаловать в Чесс Линго. Ваш прогресс: " +
+              $("progressText").textContent + "."
+          }
+        ];
+
+        const tab = settings.tab || "course";
+
+        if (tab === "course" && currentLesson) {
+
+          items.push(
+            {
+              lang: "ru-RU",
+              text:
+                "Урок: " + currentLesson.title + ". " +
+                currentLesson.tagline + " " +
+                "Прослушайте сцену, затем выполните задания на слух."
+            },
+            {
+              lang: "ru-RU",
+              text: "Первая реплика сцены."
+            },
+            {
+              text: currentLesson.scene.lines[0].en
+            },
+            {
+              lang: "ru-RU",
+              text: "Перевод: " + currentLesson.scene.lines[0].ru
+            }
+          );
+
+        } else if (tab === "idioms") {
+
+          items.push(
+            {
+              lang: "ru-RU",
+              text:
+                "Вкладка идиомы. В тренажёре можно проверить себя, " +
+                "а в списке — прослушать примеры."
+            },
+            {
+              text: IDIOM_LIBRARY[0].example
+            },
+            {
+              lang: "ru-RU",
+              text: IDIOM_LIBRARY[0].meaning
+            }
+          );
+
+        } else if (tab === "chess") {
+
+          items.push(
+            {
+              lang: "ru-RU",
+              text:
+                "Шахматная задача. Ход белых. Поставьте мат в один ход. " +
+                $("chessStatus").textContent
+            },
+            {
+              text: "White to move. Checkmate in one."
+            },
+            {
+              lang: "ru-RU",
+              text:
+                "Упражнение на произношение. Прослушайте английскую фразу " +
+                "и повторите её вслух."
+            },
+            {
+              text: targetPhrase
+            },
+            {
+              lang: "ru-RU",
+              text: "Ферзь ставит мат."
+            }
+          );
+
+        } else {
+
+          items.push({
+            lang: "ru-RU",
+            text:
+              "Курс английского. Выберите уровень и урок. " +
+              "В каждом уроке есть сцена, задания на слух и идиомы."
+          });
+        }
+
+        speakQueue(items);
+      }
+    );
+
+    // =====================================================
+    // 4. РАСПОЗНАВАНИЕ РЕЧИ
+    // =====================================================
+
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    const micButton = $("micButton");
+
+    let recognition = null;
+
+    function normalizeWords(text) {
+
+      return text
+        .toLowerCase()
+        .replace(/[’']/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    // =====================================================
+    // 5. АЛГОРИТМ ОЦЕНКИ РАСПОЗНАННОЙ ФРАЗЫ
+    // =====================================================
+
+    function compareSpeech(expectedText, spokenText) {
+
+      const expected = normalizeWords(expectedText);
+      const spoken = normalizeWords(spokenText);
+
+      const n = expected.length;
+      const m = spoken.length;
+
+      const dp = Array.from(
+        { length: n + 1 },
+        () => Array(m + 1).fill(0)
+      );
+
+      for (let i = 0; i <= n; i++) {
+        dp[i][0] = i;
+      }
+
+      for (let j = 0; j <= m; j++) {
+        dp[0][j] = j;
+      }
+
+      for (let i = 1; i <= n; i++) {
+
+        for (let j = 1; j <= m; j++) {
+
+          const cost =
+            expected[i - 1] === spoken[j - 1]
+              ? 0
+              : 1;
+
+          dp[i][j] = Math.min(
+
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+
+      const wordResults = [];
+      const extraWords = [];
+
+      let i = n;
+      let j = m;
+
+      while (i > 0 || j > 0) {
+
+        if (
+          i > 0 &&
+          j > 0 &&
+          expected[i - 1] === spoken[j - 1] &&
+          dp[i][j] === dp[i - 1][j - 1]
+        ) {
+
+          wordResults.unshift({
+            word: expected[i - 1],
+            correct: true
+          });
+
+          i--;
+          j--;
+
+        } else if (
+          i > 0 &&
+          j > 0 &&
+          dp[i][j] === dp[i - 1][j - 1] + 1
+        ) {
+
+          wordResults.unshift({
+            word: expected[i - 1],
+            correct: false,
+            heard: spoken[j - 1]
+          });
+
+          i--;
+          j--;
+
+        } else if (
+          i > 0 &&
+          dp[i][j] === dp[i - 1][j] + 1
+        ) {
+
+          wordResults.unshift({
+            word: expected[i - 1],
+            correct: false,
+            heard: null
+          });
+
+          i--;
+
+        } else {
+
+          extraWords.unshift(spoken[j - 1]);
+          j--;
+        }
+      }
+
+      const errors = dp[n][m];
+
+      const score = Math.round(
+        Math.max(
+          0,
+          1 - errors / Math.max(1, n)
+        ) * 100
+      );
+
+      return {
+        score,
+        errors,
+        wordResults,
+        extraWords
+      };
+    }
+
+    function showSpeechResult(transcript) {
+
+      const result = compareSpeech(
+        targetPhrase,
+        transcript
+      );
+
+      const scoreElement = $("score");
+      const feedback = $("wordFeedback");
+
+      feedback.replaceChildren();
+
+      scoreElement.textContent =
+        `${result.score}% совпадения`;
+
+      scoreElement.style.color =
+        result.score >= 80
+          ? "var(--green)"
+          : "var(--yellow)";
+
+      for (const item of result.wordResults) {
+
+        const element =
+          document.createElement("span");
+
+        element.className =
+          "word " +
+          (item.correct ? "correct" : "incorrect");
+
+        if (item.correct) {
+
+          element.textContent =
+            `✓ ${item.word}`;
+
+        } else if (item.heard) {
+
+          element.textContent =
+            `${item.word} → ${item.heard}`;
+
+        } else {
+
+          element.textContent =
+            `${item.word} — пропущено`;
+        }
+
+        feedback.appendChild(element);
+      }
+
+      $("extraWords").textContent =
+        result.extraWords.length
+          ? "Дополнительные слова: " +
+            result.extraWords.join(", ")
+          : "";
+
+      if (result.score >= 80) {
+
+        const reward = awardXP("speaking");
+
+        setStatus(
+          "speechStatus",
+
+          `Распознано: «${transcript}». ` +
+          "Отличный результат!" +
+          (reward ? ` +${reward} XP` : ""),
+
+          "success"
+        );
+
+        return "Excellent! Well done.";
+
+      } else {
+
+        setStatus(
+          "speechStatus",
+
+          `Распознано: «${transcript}». ` +
+          "Прослушайте фразу ещё раз " +
+          "и обратите внимание на выделенные слова.",
+
+          "error"
+        );
+
+        return "Good try. Listen and repeat.";
+      }
+    }
+
+    function setListening(value) {
+
+      listening = value;
+
+      micButton.classList.toggle(
+        "listening",
+        value
+      );
+
+      micButton.textContent = value
+        ? "⏹ Завершить запись"
+        : "🎙 Начать говорить";
+
+      accentSelect.disabled = value;
+    }
+
+    if (!SpeechRecognition) {
+
+      micButton.disabled = true;
+
+      setStatus(
+        "speechStatus",
+
+        "Этот браузер не поддерживает " +
+        "распознавание речи. Попробуйте Chrome " +
+        "или другой совместимый браузер.",
+
+        "error"
+      );
+
+    } else {
+
+      micButton.addEventListener(
+        "click",
+        () => {
+
+          if (listening) {
+
+            try {
+              recognition?.stop();
+            } catch {
+              // Распознавание уже завершено.
+            }
+
+            return;
+          }
+
+          synth?.cancel();
+
+          const session =
+            new SpeechRecognition();
+
+          recognition = session;
+
+          session.lang = accentSelect.value;
+          session.continuous = false;
+          session.interimResults = false;
+          session.maxAlternatives = 1;
+
+          let receivedResult = false;
+          let receivedError = false;
+          let feedbackText = "";
+
+          $("score").textContent = "";
+          $("wordFeedback").replaceChildren();
+          $("extraWords").textContent = "";
+
+          setListening(true);
+
+          setStatus(
+            "speechStatus",
+            "Подключение микрофона..."
+          );
+
+          session.onstart = () => {
+
+            setStatus(
+              "speechStatus",
+              "Слушаю... Произнесите английскую фразу."
+            );
+          };
+
+          session.onresult = (event) => {
+
+            const transcript =
+              event.results[0][0].transcript;
+
+            receivedResult = true;
+
+            feedbackText =
+              showSpeechResult(transcript);
+          };
+
+          session.onerror = (event) => {
+
+            receivedError = true;
+
+            const messages = {
+
+              "not-allowed":
+                "Разрешите браузеру доступ к микрофону.",
+
+              "service-not-allowed":
+                "Сервис распознавания речи запрещён.",
+
+              "no-speech":
+                "Речь не обнаружена. Попробуйте ещё раз.",
+
+              "network":
+                "Ошибка соединения с сервисом распознавания речи.",
+
+              "audio-capture":
+                "Микрофон не найден или занят.",
+
+              "language-not-supported":
+                "Выбранный язык не поддерживается.",
+
+              "aborted":
+                "Запись прервана."
+            };
+
+            setStatus(
+              "speechStatus",
+
+              messages[event.error] ||
+                `Ошибка распознавания: ${event.error}`,
+
+              "error"
+            );
+          };
+
+          session.onend = () => {
+
+            if (recognition !== session) {
+              return;
+            }
+
+            recognition = null;
+            setListening(false);
+
+            if (!receivedResult && !receivedError) {
+
+              setStatus(
+                "speechStatus",
+                "Не удалось распознать фразу. " +
+                "Попробуйте снова."
+              );
+            }
+
+            if (feedbackText) {
+              speakFeedback(feedbackText);
+            }
+          };
+
+          try {
+
+            session.start();
+
+          } catch (error) {
+
+            recognition = null;
+            setListening(false);
+
+            setStatus(
+              "speechStatus",
+
+              "Не удалось запустить микрофон: " +
+              error.message,
+
+              "error"
+            );
+          }
+        }
+      );
+    }
+
+    // =====================================================
+    // 6. ШАХМАТНЫЙ МОДУЛЬ
+    // =====================================================
+
+    async function initializeChess() {
+
+      return initializeChessApp({
+        awardXP,
+        speakFeedback,
+        speakEnglish,
+        updateProgress
+      });
+
+      let Chess;
+
+      try {
+        ({ Chess } = await import("./chess.js"));
+      } catch {
+        ({ Chess } = await import(
+          "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js"
+        ));
+      }
+
+      const START_FEN =
+        "7k/8/5KQ1/8/8/8/8/8 w - - 0 1";
+
+      const chess = new Chess(START_FEN);
+
+      const board = $("board");
+
+      const FILES = "abcdefgh";
+
+      const PIECES = {
+        k: "♚",
+        q: "♛",
+        r: "♜",
+        b: "♝",
+        n: "♞",
+        p: "♟"
+      };
+
+      const PIECE_NAMES = {
+        k: "король",
+        q: "ферзь",
+        r: "ладья",
+        b: "слон",
+        n: "конь",
+        p: "пешка"
+      };
+
+      let selectedSquare = null;
+      let legalMoves = [];
+
+      let solved = false;
+      let attempts = 0;
+      let lastMove = null;
+
+      const cells = new Map();
+
+      function createBoard() {
+
+        board.replaceChildren();
+
+        for (let row = 0; row < 8; row++) {
+
+          for (let col = 0; col < 8; col++) {
+
+            const squareName =
+              FILES[col] + (8 - row);
+
+            const cell =
+              document.createElement("button");
+
+            cell.type = "button";
+
+            cell.dataset.square = squareName;
+
+            cell.className =
+              "square " +
+              ((row + col) % 2 === 0
+                ? "light"
+                : "dark");
+
+            const piece =
+              document.createElement("span");
+
+            piece.className = "piece";
+
+            cell.appendChild(piece);
+
+            if (col === 0) {
+
+              const rank =
+                document.createElement("span");
+
+              rank.className = "coordinate rank";
+              rank.textContent = 8 - row;
+
+              cell.appendChild(rank);
+            }
+
+            if (row === 7) {
+
+              const file =
+                document.createElement("span");
+
+              file.className = "coordinate file";
+              file.textContent = FILES[col];
+
+              cell.appendChild(file);
+            }
+
+            cell.addEventListener(
+              "click",
+              event => {
+
+                if (event.detail === 0) {
+                  handleSquareClick(squareName);
+                }
+              }
+            );
+
+            cells.set(squareName, cell);
+            board.appendChild(cell);
+          }
+        }
+      }
+
+      function renderBoard() {
+
+        for (const [squareName, cell] of cells) {
+
+          const chessPiece =
+            chess.get(squareName);
+
+          const pieceElement =
+            cell.querySelector(".piece");
+
+          pieceElement.textContent =
+            chessPiece
+              ? PIECES[chessPiece.type] + "\uFE0E"
+              : "";
+
+          pieceElement.className =
+            "piece " +
+            (chessPiece?.color === "w"
+              ? "white-piece"
+              : "black-piece");
+
+          cell.classList.toggle(
+            "selected",
+            squareName === selectedSquare
+          );
+
+          const isLegal =
+            legalMoves.includes(squareName);
+
+          cell.classList.toggle(
+            "legal",
+            isLegal
+          );
+
+          cell.classList.toggle(
+            "capture",
+            isLegal && Boolean(chessPiece)
+          );
+
+          cell.classList.toggle(
+            "last-move",
+
+            Boolean(lastMove) &&
+            (
+              squareName === lastMove.from ||
+              squareName === lastMove.to
+            )
+          );
+
+          let accessibleLabel = squareName;
+
+          if (chessPiece) {
+
+            const color =
+              chessPiece.color === "w"
+                ? "белые"
+                : "чёрные";
+
+            accessibleLabel +=
+              `, ${color}, ${PIECE_NAMES[chessPiece.type]}`;
+          }
+
+          if (isLegal) {
+            accessibleLabel += ", доступный ход";
+          }
+
+          cell.setAttribute(
+            "aria-label",
+            accessibleLabel
+          );
+
+          cell.setAttribute(
+            "aria-pressed",
+            String(squareName === selectedSquare)
+          );
+        }
+
+        $("attemptsText").textContent =
+          `Попыток: ${attempts}`;
+      }
+
+      function clearSelection() {
+        selectedSquare = null;
+        legalMoves = [];
+      }
+
+      function selectPiece(squareName) {
+
+        const piece = chess.get(squareName);
+
+        if (
+          !piece ||
+          piece.color !== chess.turn() ||
+          solved
+        ) {
+          return;
+        }
+
+        selectedSquare = squareName;
+
+        legalMoves = chess.moves({
+
+          square: squareName,
+          verbose: true
+
+        }).map(move => move.to);
+
+        renderBoard();
+      }
+
+      function attemptMove(from, to) {
+
+        if (solved) {
+          return;
+        }
+
+        let move;
+
+        try {
+
+          move = chess.move({
+            from,
+            to,
+            promotion: "q"
+          });
+
+        } catch {
+
+          setStatus(
+            "chessStatus",
+            "Этот ход нарушает шахматные правила.",
+            "error"
+          );
+
+          clearSelection();
+          renderBoard();
+
+          return;
+        }
+
+        attempts++;
+        clearSelection();
+
+        if (chess.isCheckmate()) {
+
+          solved = true;
+          lastMove = move;
+
+          const reward = awardXP("puzzle");
+
+          setStatus(
+            "chessStatus",
+
+            `✓ Мат! ${move.san}. Задача решена.` +
+            (reward ? ` +${reward} XP` : ""),
+
+            "success"
+          );
+
+          speakFeedback(
+            "Excellent! Your queen delivers checkmate!"
+          );
+
+        } else {
+
+          const gaveCheck = chess.isCheck();
+
+          chess.undo();
+
+          lastMove = null;
+
+          setStatus(
+            "chessStatus",
+
+            gaveCheck
+              ? "Это шах, но ещё не мат. Попробуйте снова."
+              : "Ход легальный, но мат не поставлен. Попробуйте ещё раз.",
+
+            "error"
+          );
+
+          speakFeedback(
+            gaveCheck
+              ? "Check, but not checkmate. Try again."
+              : "Not quite. Try another move."
+          );
+        }
+
+        renderBoard();
+      }
+
+      function handleSquareClick(squareName) {
+
+        if (solved) {
+          return;
+        }
+
+        if (selectedSquare === squareName) {
+
+          clearSelection();
+          renderBoard();
+
+          return;
+        }
+
+        const piece = chess.get(squareName);
+
+        if (
+          piece &&
+          piece.color === chess.turn()
+        ) {
+
+          selectPiece(squareName);
+          return;
+        }
+
+        if (selectedSquare) {
+
+          attemptMove(
+            selectedSquare,
+            squareName
+          );
+        }
+      }
+
+      // ===================================================
+      // 7. ПЕРЕТАСКИВАНИЕ МЫШЬЮ И ПАЛЬЦЕМ
+      // ===================================================
+
+      let pointerState = null;
+
+      board.addEventListener(
+        "pointerdown",
+        event => {
+
+          if (
+            solved ||
+            pointerState ||
+            !event.isPrimary ||
+            event.button !== 0
+          ) {
+            return;
+          }
+
+          const cell =
+            event.target.closest(".square");
+
+          if (!cell) {
+            return;
+          }
+
+          const square = cell.dataset.square;
+
+          const piece = chess.get(square);
+
+          pointerState = {
+
+            id: event.pointerId,
+            from: square,
+
+            startX: event.clientX,
+            startY: event.clientY,
+
+            canDrag:
+              piece?.color === chess.turn(),
+
+            dragging: false,
+            ghost: null
+          };
+
+          board.setPointerCapture(
+            event.pointerId
+          );
+        }
+      );
+
+      board.addEventListener(
+        "pointermove",
+        event => {
+
+          const state = pointerState;
+
+          if (
+            !state ||
+            state.id !== event.pointerId ||
+            !state.canDrag
+          ) {
+            return;
+          }
+
+          const distance = Math.hypot(
+
+            event.clientX - state.startX,
+            event.clientY - state.startY
+          );
+
+          if (
+            !state.dragging &&
+            distance > 7
+          ) {
+
+            state.dragging = true;
+
+            selectPiece(state.from);
+
+            const piece = chess.get(state.from);
+
+            const ghost =
+              document.createElement("div");
+
+            ghost.className =
+              "drag-piece " +
+              (piece.color === "w"
+                ? "white-piece"
+                : "black-piece");
+
+            ghost.textContent =
+              PIECES[piece.type] + "\uFE0E";
+
+            ghost.style.fontSize =
+              `${board.clientWidth / 10}px`;
+
+            document.body.appendChild(ghost);
+
+            state.ghost = ghost;
+
+            cells.get(state.from)
+              .querySelector(".piece")
+              .style.opacity = "0.25";
+          }
+
+          if (state.dragging) {
+
+            state.ghost.style.left =
+              `${event.clientX}px`;
+
+            state.ghost.style.top =
+              `${event.clientY}px`;
+          }
+        }
+      );
+
+      function clearDrag(state) {
+
+        state?.ghost?.remove();
+
+        if (state) {
+
+          cells.get(state.from)
+            .querySelector(".piece")
+            .style.opacity = "";
+        }
+
+        pointerState = null;
+      }
+
+      board.addEventListener(
+        "pointerup",
+        event => {
+
+          const state = pointerState;
+
+          if (
+            !state ||
+            state.id !== event.pointerId
+          ) {
+            return;
+          }
+
+          const targetElement =
+            document.elementFromPoint(
+              event.clientX,
+              event.clientY
+            );
+
+          const targetCell =
+            targetElement?.closest(".square");
+
+          const target =
+            targetCell && board.contains(targetCell)
+              ? targetCell.dataset.square
+              : null;
+
+          clearDrag(state);
+
+          if (state.dragging) {
+
+            if (target && target !== state.from) {
+
+              attemptMove(
+                state.from,
+                target
+              );
+
+            } else {
+
+              clearSelection();
+              renderBoard();
+            }
+
+          } else if (target === state.from) {
+
+            handleSquareClick(state.from);
+          }
+        }
+      );
+
+      board.addEventListener(
+        "pointercancel",
+        () => {
+
+          clearDrag(pointerState);
+          clearSelection();
+          renderBoard();
+        }
+      );
+
+      board.addEventListener(
+        "lostpointercapture",
+        () => {
+
+          if (pointerState) {
+            clearDrag(pointerState);
+            clearSelection();
+            renderBoard();
+          }
+        }
+      );
+
+      // ===================================================
+      // 8. СБРОС ШАХМАТНОЙ ЗАДАЧИ
+      // ===================================================
+
+      $("resetPuzzle").addEventListener(
+        "click",
+        () => {
+
+          clearDrag(pointerState);
+
+          chess.load(START_FEN);
+
+          solved = false;
+          attempts = 0;
+          lastMove = null;
+
+          clearSelection();
+          renderBoard();
+
+          setStatus(
+            "chessStatus",
+
+            "Позиция восстановлена. " +
+            "Белые начинают и ставят мат в один ход."
+          );
+        }
+      );
+
+      createBoard();
+      renderBoard();
+    }
+
+    initializeChess().catch(error => {
+
+      console.error(error);
+
+      setStatus(
+        "chessStatus",
+
+        "Не удалось загрузить chess.js. " +
+        "Проверьте подключение к интернету " +
+        "и доступность CDN.",
+
+        "error"
+      );
+
+      $("resetPuzzle").disabled = true;
+    });
+
+    // =====================================================
+    // 9. КУРС АНГЛИЙСКОГО: ВКЛАДКИ, УРОВНИ, УРОКИ
+    // =====================================================
+
+    const PANE_NAMES = ["course", "idioms", "chess"];
+
+    let currentLesson = null;
+    let selectedLevel = LEVELS[0].id;
+
+    function showTab(name) {
+
+      const tab = PANE_NAMES.includes(name) ? name : "course";
+
+      for (const key of PANE_NAMES) {
+        const paneId = "pane" + key[0].toUpperCase() + key.slice(1);
+        $(paneId).hidden = key !== tab;
+      }
+
+      for (const button of document.querySelectorAll("[data-tab]")) {
+        button.setAttribute("aria-selected", String(button.dataset.tab === tab));
+      }
+
+      stopSceneAudio();
+
+      settings.tab = tab;
+      saveSettings();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    for (const button of document.querySelectorAll("[data-tab]")) {
+      button.addEventListener("click", () => showTab(button.dataset.tab));
+    }
+
+    function levelById(id) {
+      return LEVELS.find(level => level.id === id) || LEVELS[0];
+    }
+
+    function saveCourse() {
+      saveData("chesslingo-course-v1", courseState);
+    }
+
+    function getLessonState(lessonId) {
+      if (!courseState[lessonId]) {
+        courseState[lessonId] = { answers: {}, done: false };
+      }
+      if (!courseState[lessonId].answers) {
+        courseState[lessonId].answers = {};
+      }
+      return courseState[lessonId];
+    }
+
+    function renderCourseHome() {
+
+      const path = $("levelPath");
+      path.replaceChildren();
+
+      for (const level of LEVELS) {
+        const lessons = LESSONS.filter(lesson => lesson.level === level.id);
+        const done = lessons.filter(lesson => courseState[lesson.id]?.done).length;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "level-card" + (level.id === selectedLevel ? " active" : "");
+        button.dataset.level = level.id;
+        button.setAttribute("aria-pressed", String(level.id === selectedLevel));
+
+        const code = document.createElement("span");
+        code.className = "level-code";
+        code.textContent = level.id;
+
+        const name = document.createElement("span");
+        name.className = "level-name";
+        name.textContent = level.name.split(" · ")[1] || level.name;
+
+        const desc = document.createElement("span");
+        desc.className = "level-desc";
+        desc.textContent = level.desc;
+
+        const count = document.createElement("span");
+        count.className = "level-count";
+        count.textContent = `Пройдено ${done} из ${lessons.length}`;
+
+        button.append(code, name, desc, count);
+        button.addEventListener("click", () => {
+          selectedLevel = level.id;
+          settings.level = level.id;
+          saveSettings();
+          renderCourseHome();
+        });
+        path.appendChild(button);
+      }
+
+      const level = levelById(selectedLevel);
+      const lessons = LESSONS.filter(lesson => lesson.level === level.id);
+
+      $("lessonListTitle").textContent = `Уроки уровня ${level.id}`;
+      $("lessonList").replaceChildren();
+
+      for (const lesson of lessons) {
+        const index = LESSONS.indexOf(lesson);
+        const state = courseState[lesson.id] || {};
+        const answered = Object.keys(state.answers || {}).length;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "lesson-card" + (state.done ? " done" : "");
+        card.dataset.level = lesson.level;
+
+        const num = document.createElement("span");
+        num.className = "lesson-num";
+        num.textContent = state.done ? "✓" : String(index + 1).padStart(2, "0");
+
+        const info = document.createElement("span");
+        info.className = "lesson-info";
+
+        const title = document.createElement("span");
+        title.className = "lesson-title";
+        title.textContent = lesson.title;
+        title.style.display = "block";
+
+        const sub = document.createElement("span");
+        sub.className = "lesson-sub";
+        sub.textContent = lesson.tagline;
+        sub.style.display = "block";
+
+        const meta = document.createElement("span");
+        meta.className = "lesson-meta";
+
+        const kindPill = document.createElement("span");
+        kindPill.className = "pill" + (lesson.scene.kind === "video" ? " video" : "");
+        kindPill.textContent = SCENE_KIND_LABELS[lesson.scene.kind] || "🎞 сцена";
+
+        const taskPill = document.createElement("span");
+        taskPill.className = "pill";
+        taskPill.textContent = `🎧 заданий: ${lesson.tasks.length}`;
+
+        const timePill = document.createElement("span");
+        timePill.className = "pill";
+        timePill.textContent = `⏱ ≈ ${lesson.minutes || 45} мин`;
+
+        meta.append(kindPill, taskPill, timePill);
+
+        if (answered) {
+          const pill = document.createElement("span");
+          pill.className = "pill";
+          pill.textContent = state.done
+            ? "✓ пройден"
+            : `отвечено ${answered} из ${lesson.tasks.length}`;
+          meta.appendChild(pill);
+        }
+
+        info.append(title, sub, meta);
+        card.append(num, info);
+
+        card.addEventListener("click", () => openLesson(lesson.id));
+        $("lessonList").appendChild(card);
+      }
+
+      const doneTotal = countDoneLessons();
+      const totalHours = Math.round(
+        LESSONS.reduce((sum, lesson) => sum + (lesson.minutes || 45), 0) / 60
+      );
+
+      $("courseHint").textContent = (doneTotal === LESSONS.length
+        ? "Весь курс пройден. Повтори любой урок или потренируй идиомы во вкладке «Идиомы». "
+        : `Пройдено уроков: ${doneTotal} из ${LESSONS.length}. Каждый урок даёт +20 XP. `) +
+        `Всего в курсе ${LESSONS.length} уроков и ≈ ${totalHours} ч материала от A0 до B2.`;
+    }
+
+    function openLesson(id) {
+
+      const lesson = LESSONS.find(item => item.id === id);
+      if (!lesson) return;
+
+      stopSceneAudio();
+      if (synth) synth.cancel();
+
+      currentLesson = lesson;
+      selectedLevel = lesson.level;
+      settings.level = lesson.level;
+      saveSettings();
+
+      const index = LESSONS.indexOf(lesson);
+      const level = levelById(lesson.level);
+
+      $("lessonLevel").textContent =
+        `${lesson.level} · урок ${index + 1} из ${LESSONS.length} · ≈ ${lesson.minutes || 45} мин`;
+      $("lessonTitle").textContent = lesson.title;
+      $("lessonTagline").textContent = lesson.tagline;
+      $("lessonTaskIntro").textContent =
+        `Скорость речи: ${level.rate.toFixed(1)}× от твоей настройки диктора. ` +
+        "Слушай фразу и выбирай ответ. После ответа появится подсказка.";
+
+      $("courseHome").hidden = true;
+      $("lessonView").hidden = false;
+
+      renderScene();
+      renderTasks();
+      renderLessonIdioms();
+      renderLessonResult();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeLesson() {
+
+      stopSceneAudio();
+      if (synth) synth.cancel();
+
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.removeAttribute("src");
+        videoEl.load();
+        videoEl = null;
+      }
+
+      currentLesson = null;
+
+      $("lessonView").hidden = true;
+      $("courseHome").hidden = false;
+
+      renderCourseHome();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function lessonRate() {
+      const level = levelById(currentLesson?.level);
+      const base = Number(rateInput.value) || 1;
+      return Math.min(2, Math.max(0.4, base * level.rate));
+    }
+
+    $("lessonBack").addEventListener("click", closeLesson);
+
+    // =====================================================
+    // 10. СЦЕНА УРОКА: КАДР ИЛИ ВИДЕО С СУБТИТРАМИ
+    // =====================================================
+
+    let videoEl = null;
+    let clipStopAt = null;
+    let currentSubs = null;
+    let showRu = true;
+    let sceneToken = 0;
+
+    function wait(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function formatTime(seconds) {
+      const total = Math.max(0, Math.floor(seconds));
+      const min = Math.floor(total / 60);
+      const sec = String(total % 60).padStart(2, "0");
+      return `${min}:${sec}`;
+    }
+
+    function speakOne(text, rate, onStart, gender) {
+
+      return new Promise(resolve => {
+
+        if (!synth) {
+          resolve();
+          return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        const language = accentSelect.value;
+
+        utterance.lang = language;
+        utterance.rate = rate;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        const picked = pickVoice(language, gender || "auto");
+
+        if (picked.voice) {
+          utterance.voice = picked.voice;
+        }
+        utterance.pitch = picked.pitch;
+
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          resolve();
+        };
+
+        utterance.onend = finish;
+        utterance.onerror = finish;
+
+        // Если движок не пришлёт onend (редко), не зависаем навсегда:
+        const guardMs = Math.max(3000, (text.length * 140) / Math.max(0.4, rate) + 3000);
+        setTimeout(finish, guardMs);
+
+        if (onStart) onStart();
+        synth.speak(utterance);
+      });
+    }
+
+    function stopSceneAudio() {
+      sceneToken++;
+      if (synth) synth.cancel();
+      if (videoEl) {
+        videoEl.pause();
+      }
+      clipStopAt = null;
+      setActiveLine(-1);
+    }
+
+    function setActiveLine(index) {
+      const box = document.querySelector(".scene-lines");
+      if (!box) return;
+      Array.from(box.children).forEach((element, i) => {
+        element.classList.toggle("active", i === index);
+      });
+    }
+
+    // Реплики, слова, фразы или примеры сцены в одном формате.
+    function sceneItems(scene) {
+      if (scene.kind === "image" || scene.kind === "video") return scene.lines;
+      if (scene.kind === "words") return scene.words.map(([en, ru]) => ({ en, ru }));
+      if (scene.kind === "phrases") return scene.phrases.map(([en, ru]) => ({ en, ru }));
+      if (scene.kind === "text") return scene.examples.map(([en, ru]) => ({ en, ru }));
+      return [];
+    }
+
+    const SCENE_PLAY_LABELS = {
+      image: "▶ Слушать сцену",
+      words: "▶ Слушать слова",
+      phrases: "▶ Слушать фразы",
+      text: "▶ Слушать примеры"
+    };
+
+    const SCENE_KIND_LABELS = {
+      video: "🎬 видео",
+      image: "🎞 сцена",
+      words: "📖 слова",
+      phrases: "💬 фразы и диалоги",
+      text: "📐 грамматика"
+    };
+
+    function renderScene() {
+
+      const lesson = currentLesson;
+      const scene = lesson.scene;
+      const box = $("sceneBox");
+
+      box.replaceChildren();
+      videoEl = null;
+      clipStopAt = null;
+      currentSubs = null;
+      showRu = true;
+
+      const media = document.createElement("div");
+      media.className = "scene-media";
+
+      if (scene.kind === "video") {
+
+        const wrap = document.createElement("div");
+        wrap.style.position = "relative";
+
+        videoEl = document.createElement("video");
+        videoEl.controls = true;
+        videoEl.playsInline = true;
+        videoEl.preload = "metadata";
+        videoEl.src = scene.src;
+        videoEl.addEventListener("timeupdate", handleVideoTime);
+        videoEl.addEventListener("seeked", handleVideoTime);
+        videoEl.addEventListener("loadedmetadata", handleVideoTime);
+
+        const subs = document.createElement("div");
+        subs.className = "video-subs";
+
+        const subEn = document.createElement("span");
+        subEn.className = "sub-en";
+        subEn.lang = "en";
+
+        const subRu = document.createElement("span");
+        subRu.className = "sub-ru";
+
+        subs.append(subEn, subRu);
+        currentSubs = { en: subEn, ru: subRu, box: subs };
+
+        wrap.append(videoEl, subs);
+        media.appendChild(wrap);
+
+      } else if (scene.kind === "image") {
+
+        const img = document.createElement("img");
+        img.src = scene.src;
+        img.alt = scene.caption || lesson.title;
+        img.loading = "lazy";
+        media.appendChild(img);
+      }
+
+      if (media.childNodes.length) {
+        box.appendChild(media);
+      }
+
+      if (scene.kind === "text" && scene.rule) {
+        const rule = document.createElement("div");
+        rule.className = "scene-rule";
+
+        for (const paragraph of String(scene.rule).split("\n\n")) {
+          const p = document.createElement("p");
+          p.textContent = paragraph;
+          rule.appendChild(p);
+        }
+
+        box.appendChild(rule);
+      }
+
+      if (scene.caption) {
+        const caption = document.createElement("div");
+        caption.className = "scene-caption";
+        caption.textContent = scene.caption;
+        box.appendChild(caption);
+      }
+
+      if (scene.credit) {
+        const credit = document.createElement("div");
+        credit.className = "scene-credit";
+        credit.textContent = "🎞 " + scene.credit;
+        box.appendChild(credit);
+      }
+
+      const controls = document.createElement("div");
+      controls.className = "scene-controls";
+
+      if (scene.kind !== "video") {
+
+        const play = document.createElement("button");
+        play.type = "button";
+        play.className = "button primary";
+        play.textContent = SCENE_PLAY_LABELS[scene.kind] || SCENE_PLAY_LABELS.image;
+        play.addEventListener("click", () => playSceneLines(lessonRate()));
+
+        const slow = document.createElement("button");
+        slow.type = "button";
+        slow.className = "button secondary";
+        slow.textContent = "🐢 Медленно";
+        slow.addEventListener("click", () => playSceneLines(Math.max(0.35, lessonRate() * 0.65)));
+
+        controls.append(play, slow);
+
+      } else {
+
+        const hint = document.createElement("span");
+        hint.className = "pill video";
+        hint.textContent = "🎬 Нажми ▶ на видео и слушай. Субтитры идут по кадру.";
+        controls.appendChild(hint);
+      }
+
+      const ruToggle = document.createElement("button");
+      ruToggle.type = "button";
+      ruToggle.className = "button secondary";
+      ruToggle.textContent = "👁 Перевод: вкл";
+      ruToggle.setAttribute("aria-pressed", "true");
+
+      ruToggle.addEventListener("click", () => {
+
+        showRu = !showRu;
+        ruToggle.textContent = showRu ? "👁 Перевод: вкл" : "👁 Перевод: выкл";
+        ruToggle.setAttribute("aria-pressed", String(showRu));
+
+        const linesBox = box.querySelector(".scene-lines");
+        if (linesBox) linesBox.classList.toggle("hide-ru", !showRu);
+
+        if (currentSubs) currentSubs.ru.style.display = showRu ? "" : "none";
+        if (videoEl) updateVideoSubs(videoEl.currentTime);
+      });
+
+      controls.appendChild(ruToggle);
+      box.appendChild(controls);
+
+      const linesBox = document.createElement("div");
+      linesBox.className = "scene-lines";
+
+      sceneItems(scene).forEach((line, index) => {
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "scene-line";
+
+        const time = document.createElement("span");
+        time.className = "scene-line-time";
+        time.textContent = scene.kind === "video"
+          ? formatTime(line.start)
+          : String(index + 1);
+
+        const text = document.createElement("span");
+
+        const en = document.createElement("span");
+        en.className = "scene-line-en";
+        en.lang = "en";
+        en.textContent = line.en;
+
+        const ru = document.createElement("span");
+        ru.className = "scene-line-ru";
+        ru.textContent = line.ru;
+
+        text.append(en, ru);
+        button.append(time, text);
+
+        button.addEventListener("click", () => playSingleLine(index));
+        linesBox.appendChild(button);
+      });
+
+      box.appendChild(linesBox);
+    }
+
+    function isDialogueScene(scene) {
+      return Boolean(scene && (scene.kind === "image" || scene.cast));
+    }
+
+    function dialogueGender(index) {
+      if (!currentLesson || !isDialogueScene(currentLesson.scene)) return "auto";
+      const mode = dialogueVoiceSelect.value || "duet";
+      if (mode === "auto") return "auto";
+      if (mode === "male") return "male";
+      return index % 2 === 0 ? "male" : "female";
+    }
+
+    function playSingleLine(index) {
+
+      const scene = currentLesson.scene;
+      const line = sceneItems(scene)[index];
+      if (!line) return;
+
+      if (scene.kind === "video" && videoEl) {
+
+        if (synth) synth.cancel();
+        clipStopAt = Math.min(line.end, line.start + 12);
+
+        try {
+          videoEl.currentTime = line.start;
+        } catch {
+          // Видео ещё не готово.
+        }
+
+        const playing = videoEl.play();
+        if (playing && playing.catch) playing.catch(() => {});
+        setActiveLine(index);
+        return;
+      }
+
+      const token = ++sceneToken;
+      if (synth) synth.cancel();
+
+      setActiveLine(index);
+
+      speakOne(line.en, lessonRate(), null, dialogueGender(index)).then(() => {
+        if (token === sceneToken) setActiveLine(-1);
+      });
+    }
+
+    async function playSceneLines(rate) {
+
+      const scene = currentLesson.scene;
+      if (scene.kind === "video" || !synth) return;
+
+      const items = sceneItems(scene);
+      const token = ++sceneToken;
+      synth.cancel();
+
+      for (let i = 0; i < items.length; i++) {
+
+        if (token !== sceneToken) return;
+
+        setActiveLine(i);
+        await speakOne(items[i].en, rate, null, dialogueGender(i));
+        await wait(220);
+      }
+
+      if (token === sceneToken) setActiveLine(-1);
+    }
+
+    function handleVideoTime() {
+      if (!videoEl) return;
+
+      const time = videoEl.currentTime;
+
+      if (clipStopAt !== null && time >= clipStopAt) {
+        videoEl.pause();
+        clipStopAt = null;
+      }
+
+      updateVideoSubs(time);
+    }
+
+    function updateVideoSubs(time) {
+
+      if (!currentLesson || currentLesson.scene.kind !== "video" || !currentSubs) return;
+
+      const lines = currentLesson.scene.lines;
+      let active = -1;
+
+      for (let i = 0; i < lines.length; i++) {
+        if (time >= lines[i].start && time <= lines[i].end + 0.4) {
+          active = i;
+          break;
+        }
+      }
+
+      // Между репликами держим предыдущую строку ещё немного.
+      if (active === -1) {
+        for (let i = 0; i < lines.length; i++) {
+          const next = lines[i + 1];
+          const gapEnd = next ? next.start : lines[i].end + 1.2;
+          if (time > lines[i].end && time < gapEnd && time - lines[i].end < 1.2) {
+            active = i;
+            break;
+          }
+        }
+      }
+
+      if (active === -1) {
+        currentSubs.en.textContent = "";
+        currentSubs.ru.textContent = "";
+        setActiveLine(-1);
+      } else {
+        currentSubs.en.textContent = lines[active].en;
+        currentSubs.ru.textContent = showRu ? lines[active].ru : "";
+        setActiveLine(active);
+      }
+    }
+
+    // =====================================================
+    // 11. ЗАДАНИЯ УРОКА
+    // =====================================================
+
+    const KIND_LABELS = {
+      listen: "НА СЛУХ",
+      gap: "ПРОПУЩЕННОЕ СЛОВО",
+      read: "ЧТЕНИЕ И ПЕРЕВОД"
+    };
+
+    function seededOrder(count, seedText) {
+
+      let seed = 0;
+      for (const ch of seedText) {
+        seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+      }
+
+      const random = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+
+      const order = Array.from({ length: count }, (_, i) => i);
+
+      for (let i = count - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+
+      return order;
+    }
+
+    function playTaskAudio(task, rate) {
+
+      if (task.clip && videoEl) {
+        playVideoClip(task.clip);
+        return;
+      }
+
+      const text = task.say || task.show || "";
+      if (!text || !synth) return;
+
+      stopSceneAudio();
+      sceneToken++;
+      synth.cancel();
+      speakOne(text, rate);
+    }
+
+    function playVideoClip(range) {
+
+      if (!videoEl) return;
+
+      if (synth) synth.cancel();
+      sceneToken++;
+
+      const [start, end] = range;
+      clipStopAt = end;
+
+      try {
+        videoEl.currentTime = start;
+      } catch {
+        // Видео ещё не готово.
+      }
+
+      const playing = videoEl.play();
+      if (playing && playing.catch) playing.catch(() => {});
+
+      const box = $("sceneBox");
+      if (box && box.scrollIntoView) {
+        box.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }
+
+    function renderTasks() {
+
+      const lesson = currentLesson;
+      const state = getLessonState(lesson.id);
+      const list = $("taskList");
+
+      list.replaceChildren();
+
+      lesson.tasks.forEach((task, index) => {
+        list.appendChild(renderTaskCard(lesson, task, index, state.answers[index]));
+      });
+    }
+
+    function renderTaskCard(lesson, task, index, chosen) {
+
+      const answered = chosen !== undefined && chosen !== null;
+      const isCorrect = answered && chosen === task.answer;
+
+      const card = document.createElement("div");
+      card.className = "task";
+      card.dataset.taskIndex = String(index);
+
+      const head = document.createElement("div");
+      head.className = "task-head";
+
+      const num = document.createElement("span");
+      num.className = "task-num";
+      num.textContent = String(index + 1);
+
+      const kind = document.createElement("span");
+      kind.textContent = KIND_LABELS[task.kind] || "ЗАДАНИЕ";
+
+      head.append(num, kind);
+      card.appendChild(head);
+
+      const prompt = document.createElement("div");
+      prompt.className = "task-prompt";
+      prompt.textContent = task.prompt;
+      card.appendChild(prompt);
+
+      if (task.show) {
+
+        const text = document.createElement("div");
+        text.className = "task-text";
+
+        if (task.kind === "gap") {
+
+          const parts = task.show.split("___");
+
+          parts.forEach((part, i) => {
+            text.appendChild(document.createTextNode(part));
+            if (i < parts.length - 1) {
+              const blank = document.createElement("span");
+              blank.className = "task-blank";
+              blank.textContent = "_____";
+              text.appendChild(blank);
+            }
+          });
+
+        } else {
+          text.textContent = task.show;
+          text.lang = "en";
+        }
+
+        card.appendChild(text);
+      }
+
+      const audioRow = document.createElement("div");
+      audioRow.className = "task-audio";
+
+      const hasAudio = Boolean(task.say || task.clip || task.kind === "read");
+
+      if (hasAudio) {
+
+        const play = document.createElement("button");
+        play.type = "button";
+        play.className = "button primary";
+        play.textContent = task.clip && videoEl ? "▶ Фрагмент видео" : "🔊 Прослушать";
+        play.addEventListener("click", () => playTaskAudio(task, lessonRate()));
+
+        const slow = document.createElement("button");
+        slow.type = "button";
+        slow.className = "button secondary";
+        slow.textContent = "🐢 Медленно";
+        slow.addEventListener("click", () => playTaskAudio(task, Math.max(0.35, lessonRate() * 0.65)));
+
+        audioRow.append(play, slow);
+        card.appendChild(audioRow);
+      }
+
+      const options = document.createElement("div");
+      options.className = "task-options";
+
+      const order = seededOrder(task.options.length, `${lesson.id}-${index}`);
+
+      for (const originalIndex of order) {
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.textContent = task.options[originalIndex];
+
+        if (answered) {
+          button.disabled = true;
+          if (originalIndex === task.answer) button.classList.add("correct");
+          else if (originalIndex === chosen) button.classList.add("wrong");
+        } else {
+          button.addEventListener("click", () => answerTask(index, originalIndex));
+        }
+
+        options.appendChild(button);
+      }
+
+      card.appendChild(options);
+
+      if (answered) {
+
+        const note = document.createElement("div");
+        note.className = "task-note " + (isCorrect ? "ok" : "bad");
+        note.textContent = (isCorrect ? "✓ Верно. " : "✗ Не совсем. ") + task.note;
+        card.appendChild(note);
+
+        const transcriptText = task.kind === "gap" ? task.say : (task.kind === "listen" ? task.say : "");
+
+        if (transcriptText) {
+          const transcript = document.createElement("span");
+          transcript.className = "task-transcript";
+          transcript.lang = "en";
+          transcript.textContent = "🗣 " + transcriptText;
+          note.appendChild(transcript);
+        }
+      }
+
+      return card;
+    }
+
+    function answerTask(index, choice) {
+
+      const lesson = currentLesson;
+      if (!lesson) return;
+
+      const state = getLessonState(lesson.id);
+      if (state.answers[index] !== undefined) return;
+
+      state.answers[index] = choice;
+      saveCourse();
+
+      const task = lesson.tasks[index];
+      const correct = choice === task.answer;
+
+      const oldCard = $("taskList").querySelector(`[data-task-index="${index}"]`);
+      if (oldCard) {
+        oldCard.replaceWith(renderTaskCard(lesson, task, index, choice));
+      }
+
+      speakFeedback(correct ? "That's right!" : "Not quite. Listen again.");
+
+      checkLessonDone();
+    }
+
+    function checkLessonDone() {
+
+      const lesson = currentLesson;
+      if (!lesson) return;
+
+      const state = getLessonState(lesson.id);
+      const answeredCount = Object.keys(state.answers).length;
+
+      if (answeredCount < lesson.tasks.length) {
+        renderLessonResult();
+        return;
+      }
+
+      const correct = lesson.tasks.filter(
+        (task, i) => state.answers[i] === task.answer
+      ).length;
+
+      const firstTime = !state.done;
+
+      state.done = true;
+      state.correct = correct;
+
+      saveCourse();
+      updateProgress();
+      renderCourseHome();
+      renderLessonResult(firstTime);
+
+      if (firstTime) {
+        speakFeedback(`Lesson complete! ${correct} out of ${lesson.tasks.length} correct.`);
+      }
+    }
+
+    function renderLessonResult(firstTime = false) {
+
+      const lesson = currentLesson;
+      if (!lesson) return;
+
+      const box = $("lessonResult");
+      box.replaceChildren();
+
+      const state = courseState[lesson.id] || {};
+      const total = lesson.tasks.length;
+      const answeredCount = Object.keys(state.answers || {}).length;
+
+      if (answeredCount < total) {
+        const p = document.createElement("p");
+        p.className = "muted";
+        p.textContent = `Отвечено ${answeredCount} из ${total} заданий.`;
+        box.appendChild(p);
+        return;
+      }
+
+      const correct = lesson.tasks.filter(
+        (task, i) => state.answers[i] === task.answer
+      ).length;
+      const percent = Math.round((correct / total) * 100);
+
+      const status = document.createElement("div");
+      status.className = "status success";
+      status.textContent =
+        `✓ Урок пройден: ${correct} из ${total} верно (${percent}%). ` +
+        (firstTime ? "+20 XP. " : "XP уже начислен. ") +
+        (percent < 80
+          ? "Совет: пройди урок ещё раз — слушай фразы целиком."
+          : "Отличная работа!");
+
+      box.appendChild(status);
+    }
+
+    $("lessonNext").addEventListener("click", () => {
+
+      if (!currentLesson) return;
+
+      const index = LESSONS.indexOf(currentLesson);
+      const next = LESSONS[index + 1];
+
+      if (next) {
+        openLesson(next.id);
+      } else {
+        closeLesson();
+      }
+    });
+
+    $("lessonRestart").addEventListener("click", () => {
+
+      if (!currentLesson) return;
+
+      const lesson = currentLesson;
+
+      delete courseState[lesson.id];
+      saveCourse();
+      updateProgress();
+
+      stopSceneAudio();
+      if (videoEl) {
+        try {
+          videoEl.currentTime = 0;
+        } catch {
+          // Видео ещё не готово.
+        }
+        videoEl.pause();
+      }
+
+      renderTasks();
+      renderLessonResult();
+      renderCourseHome();
+
+      window.scrollTo({ top: 120, behavior: "smooth" });
+    });
+
+    function createIdiomCard(item, rate) {
+
+      const card = document.createElement("div");
+      card.className = "idiom-card";
+
+      const phrase = document.createElement("div");
+      phrase.className = "idiom-phrase";
+      phrase.lang = "en";
+      phrase.textContent = item.phrase;
+
+      const literal = document.createElement("div");
+      literal.className = "idiom-literal";
+      literal.textContent = "Дословно: " + item.literal;
+
+      const meaning = document.createElement("div");
+      meaning.className = "idiom-meaning";
+      meaning.textContent = item.meaning;
+
+      const example = document.createElement("div");
+      example.className = "idiom-example";
+
+      const exampleEn = document.createElement("span");
+      exampleEn.lang = "en";
+      exampleEn.textContent = item.example;
+
+      const exampleRu = document.createElement("span");
+      exampleRu.className = "idiom-example-ru";
+      exampleRu.textContent = item.exampleRu;
+
+      example.append(exampleEn, exampleRu);
+
+      const play = document.createElement("button");
+      play.type = "button";
+      play.className = "button secondary";
+      play.textContent = "🔊 Пример";
+
+      play.addEventListener("click", () => {
+        if (!synth) return;
+        stopSceneAudio();
+        sceneToken++;
+        synth.cancel();
+        speakOne(item.example, rate);
+      });
+
+      card.append(phrase, literal, meaning, example, play);
+      return card;
+    }
+
+    function renderLessonIdioms() {
+
+      const box = $("lessonIdioms");
+      const idioms = currentLesson.idioms || [];
+
+      box.replaceChildren();
+      $("lessonIdiomsSection").hidden = idioms.length === 0;
+
+      for (const item of idioms) {
+        box.appendChild(createIdiomCard(item, lessonRate()));
+      }
+    }
+
+    // =====================================================
+    // 12. ВКЛАДКА «ИДИОМЫ»: БИБЛИОТЕКА И ТРЕНАЖЁР
+    // =====================================================
+
+    let idiomLevelFilter = "all";
+    let trainerItem = null;
+    let trainerOptions = [];
+    let trainerChosen = null;
+    let trainerRight = 0;
+    let trainerTotal = 0;
+
+    function baseRate() {
+      return Math.max(0.4, Number(rateInput.value) || 1);
+    }
+
+    function renderIdiomFilter() {
+
+      const box = $("idiomFilter");
+      box.replaceChildren();
+
+      const choices = ["all", ...LEVELS.map(level => level.id)];
+
+      for (const choice of choices) {
+
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "filter-chip";
+        chip.textContent = choice === "all" ? "Все" : choice;
+        chip.dataset.level = choice;
+        chip.setAttribute("aria-pressed", String(choice === idiomLevelFilter));
+
+        chip.addEventListener("click", () => {
+          idiomLevelFilter = choice;
+          for (const item of box.children) {
+            item.setAttribute("aria-pressed", String(item.dataset.level === choice));
+          }
+          renderIdiomLibrary();
+        });
+
+        box.appendChild(chip);
+      }
+    }
+
+    function renderIdiomLibrary() {
+
+      const list = $("idiomLibrary");
+      list.replaceChildren();
+
+      const items = IDIOM_LIBRARY.filter(
+        item => idiomLevelFilter === "all" || item.level === idiomLevelFilter
+      );
+
+      for (const item of items) {
+        const card = createIdiomCard(item, baseRate());
+
+        const badge = document.createElement("span");
+        badge.className = "pill";
+        badge.textContent = item.level;
+        badge.style.marginBottom = "6px";
+        card.insertBefore(badge, card.firstChild);
+
+        list.appendChild(card);
+      }
+
+      $("idiomCountTag").textContent = `IDIOMS · ${IDIOM_LIBRARY.length} выражений`;
+    }
+
+    function pickTrainerItem() {
+
+      let item = IDIOM_LIBRARY[Math.floor(Math.random() * IDIOM_LIBRARY.length)];
+
+      if (IDIOM_LIBRARY.length > 1 && item === trainerItem) {
+        const nextIndex = (IDIOM_LIBRARY.indexOf(item) + 1) % IDIOM_LIBRARY.length;
+        item = IDIOM_LIBRARY[nextIndex];
+      }
+
+      trainerItem = item;
+      trainerChosen = null;
+
+      const candidates = IDIOM_LIBRARY.filter(
+        other => other !== item && other.meaning !== item.meaning
+      );
+
+      const distractors = [];
+
+      while (distractors.length < 3 && distractors.length < candidates.length) {
+        const candidate = candidates[Math.floor(Math.random() * candidates.length)];
+        if (!distractors.includes(candidate.meaning)) {
+          distractors.push(candidate.meaning);
+        }
+      }
+
+      const options = [item.meaning, ...distractors];
+
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      trainerOptions = options;
+      renderTrainer();
+    }
+
+    function renderTrainer() {
+
+      const box = $("trainerCard");
+      box.replaceChildren();
+
+      if (!trainerItem) {
+        pickTrainerItem();
+        return;
+      }
+
+      const title = document.createElement("div");
+      title.className = "trainer-phrase";
+      title.lang = "en";
+      title.textContent = trainerItem.phrase;
+
+      const literal = document.createElement("div");
+      literal.className = "trainer-literal";
+      literal.textContent = "Дословно: " + trainerItem.literal;
+
+      const prompt = document.createElement("div");
+      prompt.className = "task-prompt";
+      prompt.textContent = "🎯 Тренажёр. Что значит эта идиома?";
+
+      box.append(prompt, title, literal);
+
+      const optionsBox = document.createElement("div");
+      optionsBox.className = "task-options";
+
+      for (const option of trainerOptions) {
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.textContent = option;
+
+        if (trainerChosen) {
+          button.disabled = true;
+          if (option === trainerItem.meaning) button.classList.add("correct");
+          else if (option === trainerChosen) button.classList.add("wrong");
+        } else {
+          button.addEventListener("click", () => {
+            trainerChosen = option;
+            trainerTotal++;
+            const right = option === trainerItem.meaning;
+            if (right) trainerRight++;
+            speakFeedback(right ? "That's right!" : "Not quite. Look at the example.");
+            renderTrainer();
+          });
+        }
+
+        optionsBox.appendChild(button);
+      }
+
+      box.appendChild(optionsBox);
+
+      if (trainerChosen) {
+
+        const right = trainerChosen === trainerItem.meaning;
+
+        const note = document.createElement("div");
+        note.className = "task-note " + (right ? "ok" : "bad");
+        note.textContent = (right
+          ? "✓ Верно. "
+          : `✗ Правильный ответ: ${trainerItem.meaning.replace(/[\.]+$/, "")}. `) + trainerItem.exampleRu;
+        box.appendChild(note);
+
+        const row = document.createElement("div");
+        row.className = "button-row";
+
+        const listen = document.createElement("button");
+        listen.type = "button";
+        listen.className = "button secondary";
+        listen.textContent = "🔊 Пример";
+        listen.addEventListener("click", () => {
+          if (!synth) return;
+          stopSceneAudio();
+          sceneToken++;
+          synth.cancel();
+          speakOne(trainerItem.example, baseRate());
+        });
+
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "button primary";
+        next.textContent = "Следующая идиома →";
+        next.addEventListener("click", pickTrainerItem);
+
+        row.append(listen, next);
+        box.appendChild(row);
+      }
+
+      const score = document.createElement("div");
+      score.className = "trainer-score";
+      score.textContent = trainerTotal
+        ? `Счёт: ${trainerRight} из ${trainerTotal} верно`
+        : `Слушай пример и выбирай значение. Всего в тренажёре ${IDIOM_LIBRARY.length} выражений.`;
+      box.appendChild(score);
+    }
+
+    // =====================================================
+    // 13. СТАРТ КУРСА
+    // =====================================================
+
+    renderIdiomFilter();
+    renderIdiomLibrary();
+    pickTrainerItem();
+
+    if (settings.level && LEVELS.some(level => level.id === settings.level)) {
+      selectedLevel = settings.level;
+    }
+
+    renderCourseHome();
+    showTab(settings.tab || "course");
+
+  </script>
+
+</body>
+
+</html>

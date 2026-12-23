@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 420" width="1440" height="420" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#100420"/>
+      <stop offset="0.5" stop-color="#2b0d3f"/>
+      <stop offset="0.86" stop-color="#471442"/>
+      <stop offset="1" stop-color="#140821"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="0.4" cy="0.35" r="0.78">
+      <stop offset="0" stop-color="#fffbe6"/>
+      <stop offset="0.55" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#e09a35"/>
+    </radialGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffcf6b" stop-opacity="0.55"/>
+      <stop offset="0.6" stop-color="#ff9a3c" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pumpkin" cx="0.36" cy="0.28" r="0.9">
+      <stop offset="0" stop-color="#ffc35c"/>
+      <stop offset="0.42" stop-color="#fb8c1a"/>
+      <stop offset="0.82" stop-color="#d95f07"/>
+      <stop offset="1" stop-color="#8f3404"/>
+    </radialGradient>
+    <linearGradient id="stem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#86efac"/>
+      <stop offset="0.5" stop-color="#3f9d52"/>
+      <stop offset="1" stop-color="#14532d"/>
+    </linearGradient>
+    <linearGradient id="castleWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#33154d"/>
+      <stop offset="0.6" stop-color="#1d0a30"/>
+      <stop offset="1" stop-color="#100420"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3c1450"/>
+      <stop offset="1" stop-color="#100420"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd166" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#ff9a3c" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ff7a00" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="fogBlur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+    <g id="bat">
+      <path d="M0 0 C-6 -10 -16 -12 -22 -8 C-18 -6 -16 -2 -16 3 C-22 -2 -32 -2 -38 3 C-32 5 -28 10 -26 16 C-20 10 -10 8 0 12 C10 8 20 10 26 16 C28 10 32 5 38 3 C32 -2 22 -2 16 3 C16 -2 18 -6 22 -8 C16 -12 6 -10 0 0 Z"/>
+      <path d="M-3 -2 L-4 -10 L0 -5 L4 -10 L3 -2 Z"/>
+    </g>
+    <g id="pumpkinSm">
+      <ellipse cx="0" cy="34" rx="52" ry="14" fill="#0b0316" opacity="0.5"/>
+      <path d="M-6 8 C-10 -6 -2 -16 10 -18 C2 -8 4 0 10 8 Z" fill="url(#stem)"/>
+      <ellipse cx="-30" cy="16" rx="26" ry="28" fill="url(#pumpkin)"/>
+      <ellipse cx="30" cy="16" rx="26" ry="28" fill="url(#pumpkin)"/>
+      <ellipse cx="0" cy="18" rx="32" ry="32" fill="url(#pumpkin)"/>
+      <path d="M-18 0 C-24 14 -22 30 -14 42" stroke="#b34704" stroke-width="3" fill="none" opacity="0.55"/>
+      <path d="M18 0 C24 14 22 30 14 42" stroke="#b34704" stroke-width="3" fill="none" opacity="0.55"/>
+      <g filter="url(#glow)" fill="#ffe066">
+        <path d="M-22 8 L-8 0 L-6 16 Z"/>
+        <path d="M6 0 L22 8 L8 16 Z"/>
+        <path d="M-2 18 L6 18 L2 25 Z"/>
+        <path d="M-20 30 L-10 25 L-4 32 L4 25 L12 32 L20 26 L18 40 L8 36 L2 42 L-6 36 L-16 40 Z"/>
+      </g>
+      <g fill="#fff7c2" opacity="0.9">
+        <path d="M-18 9 L-9 4 L-8 13 Z"/><path d="M9 4 L18 9 L10 13 Z"/>
+      </g>
+    </g>
+    <g id="candle">
+      <rect x="-4" y="0" width="8" height="26" rx="3" fill="#f3e8d0"/>
+      <rect x="-4" y="0" width="3" height="26" rx="1.5" fill="#ffffff" opacity="0.6"/>
+      <path d="M0 -16 C5 -9 4 -2 0 -1 C-4 -2 -5 -9 0 -16 Z" fill="#ffb347" filter="url(#glow)"/>
+      <circle cx="0" cy="-8" r="22" fill="url(#lamp)"/>
+      <rect x="-7" y="24" width="14" height="5" rx="2" fill="#8a6a2a"/>
+    </g>
+  </defs>
+
+  <rect width="1440" height="420" fill="url(#sky)"/>
+
+  <!-- stars -->
+  <g fill="#f5e8ff">
+    <circle cx="48" cy="52" r="2" opacity="0.85"/><circle cx="120" cy="92" r="1.4" opacity="0.6"/>
+    <circle cx="186" cy="36" r="1.7" opacity="0.7"/><circle cx="268" cy="110" r="1.3" opacity="0.55"/>
+    <circle cx="346" cy="48" r="1.9" opacity="0.8"/><circle cx="432" cy="132" r="1.4" opacity="0.55"/>
+    <circle cx="512" cy="40" r="1.6" opacity="0.7"/><circle cx="600" cy="96" r="1.4" opacity="0.6"/>
+    <circle cx="690" cy="34" r="1.9" opacity="0.8"/><circle cx="770" cy="120" r="1.3" opacity="0.5"/>
+    <circle cx="862" cy="58" r="1.7" opacity="0.7"/><circle cx="944" cy="128" r="1.4" opacity="0.55"/>
+    <circle cx="1306" cy="36" r="1.8" opacity="0.75"/><circle cx="1388" cy="118" r="1.4" opacity="0.6"/>
+    <circle cx="1420" cy="52" r="1.8" opacity="0.8"/><circle cx="1010" cy="30" r="1.3" opacity="0.6"/>
+    <path d="M112 150 l2.4 6.6 6.6 2.4 -6.6 2.4 -2.4 6.6 -2.4 -6.6 -6.6 -2.4 6.6 -2.4z" opacity="0.75"/>
+    <path d="M642 150 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2z" opacity="0.65"/>
+    <path d="M1352 176 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" opacity="0.6"/>
+  </g>
+
+  <!-- moon -->
+  <circle cx="1128" cy="150" r="214" fill="url(#moonGlow)"/>
+  <circle cx="1128" cy="150" r="108" fill="url(#moon)"/>
+  <g fill="#d99a3f" opacity="0.35">
+    <ellipse cx="1094" cy="118" rx="22" ry="16" transform="rotate(-18 1094 118)"/>
+    <ellipse cx="1160" cy="168" rx="27" ry="20" transform="rotate(12 1160 168)"/>
+    <ellipse cx="1112" cy="196" rx="15" ry="11"/>
+    <circle cx="1180" cy="100" r="9"/><circle cx="1058" cy="176" r="8"/><circle cx="1142" cy="72" r="6"/>
+  </g>
+  <circle cx="1128" cy="150" r="108" fill="none" stroke="#fff8dc" stroke-width="2.5" opacity="0.55"/>
+
+  <!-- bats -->
+  <g fill="#14061f">
+    <use xlink:href="#bat" transform="translate(760,84) scale(0.9) rotate(-8)"/>
+    <use xlink:href="#bat" transform="translate(880,140) scale(0.6) rotate(6)"/>
+    <use xlink:href="#bat" transform="translate(650,148) scale(0.5) rotate(10)"/>
+    <use xlink:href="#bat" transform="translate(1290,74) scale(0.72) rotate(-6)"/>
+    <use xlink:href="#bat" transform="translate(1366,168) scale(0.5) rotate(8)"/>
+    <use xlink:href="#bat" transform="translate(980,58) scale(0.42) rotate(12)"/>
+  </g>
+
+  <!-- web corners -->
+  <g stroke="#d8c4f0" stroke-width="1.8" fill="none" opacity="0.45" stroke-linecap="round">
+    <path d="M0 0 L120 30 M0 0 L104 72 M0 0 L72 104 M0 0 L30 120 M0 0 L130 0 M0 0 L0 130"/>
+    <path d="M38 12 C48 34 34 48 12 38"/>
+    <path d="M74 22 C90 60 60 90 22 74"/>
+    <path d="M108 34 C124 78 78 124 34 108"/>
+    <g transform="translate(1440,0) scale(-1,1)">
+      <path d="M0 0 L104 26 M0 0 L92 62 M0 0 L62 92 M0 0 L26 104"/>
+      <path d="M34 10 C42 30 30 42 10 34"/>
+      <path d="M66 20 C80 52 52 80 20 66"/>
+    </g>
+  </g>
+
+  <!-- hanging spider -->
+  <g transform="translate(392,0)">
+    <line x1="0" y1="0" x2="0" y2="74" stroke="#d8c4f0" stroke-width="1.4" opacity="0.55"/>
+    <g transform="translate(0,84)">
+      <ellipse cx="0" cy="0" rx="9" ry="12" fill="#1b0b2b"/>
+      <circle cx="0" cy="-11" r="6" fill="#2b1145"/>
+      <g stroke="#1b0b2b" stroke-width="2.4" fill="none" stroke-linecap="round">
+        <path d="M-8 -3 C-18 -8 -22 -16 -25 -22"/><path d="M-8 3 C-18 6 -24 11 -29 12"/>
+        <path d="M8 -3 C18 -8 22 -16 25 -22"/><path d="M8 3 C18 6 24 11 29 12"/>
+        <path d="M-7 8 C-16 16 -19 24 -20 30"/><path d="M7 8 C16 16 19 24 20 30"/>
+      </g>
+      <circle cx="-3" cy="-3" r="1.6" fill="#ffb347"/><circle cx="3" cy="-3" r="1.6" fill="#ffb347"/>
+    </g>
+  </g>
+
+  <!-- bare tree on the left -->
+  <g fill="none" stroke="#0e0419" stroke-linecap="round">
+    <path d="M-10 420 C30 360 46 300 40 236 C36 190 22 150 6 116" stroke-width="34"/>
+    <path d="M40 250 C74 214 112 190 160 176" stroke-width="18"/>
+    <path d="M44 300 C100 270 152 262 214 268" stroke-width="16"/>
+    <path d="M38 208 C60 168 90 140 130 118" stroke-width="12"/>
+    <path d="M160 176 C186 160 214 152 246 150" stroke-width="7"/>
+    <path d="M160 176 C176 194 196 208 220 212" stroke-width="6"/>
+    <path d="M130 118 C148 100 170 90 196 86" stroke-width="6"/>
+    <path d="M130 118 C140 142 156 160 176 170" stroke-width="5"/>
+    <path d="M214 268 C250 260 286 262 318 276" stroke-width="7"/>
+    <path d="M214 268 C236 286 252 308 260 334" stroke-width="6"/>
+    <path d="M246 150 C268 142 292 142 314 150" stroke-width="4.5"/>
+    <path d="M220 212 C240 214 260 224 274 240" stroke-width="4.5"/>
+    <path d="M6 116 C-6 96 -18 82 -34 74" stroke-width="10"/>
+  </g>
+  <!-- branch highlights -->
+  <g fill="none" stroke="#3a1d55" stroke-linecap="round" opacity="0.55">
+    <path d="M-4 416 C36 356 52 298 46 238" stroke-width="5"/>
+    <path d="M50 244 C84 210 120 188 162 174" stroke-width="4"/>
+    <path d="M52 296 C104 268 154 260 210 264" stroke-width="3.4"/>
+  </g>
+
+  <!-- candles hanging from the branch -->
+  <use xlink:href="#candle" transform="translate(196,192) scale(0.8)"/>
+  <use xlink:href="#candle" transform="translate(316,290) scale(0.72)"/>
+  <use xlink:href="#candle" transform="translate(96,300) scale(0.68)"/>
+  <line x1="196" y1="176" x2="196" y2="192" stroke="#d8c4f0" stroke-width="1.6" opacity="0.5"/>
+  <line x1="316" y1="276" x2="316" y2="290" stroke="#d8c4f0" stroke-width="1.6" opacity="0.5"/>
+  <line x1="96" y1="288" x2="96" y2="300" stroke="#d8c4f0" stroke-width="1.6" opacity="0.5"/>
+
+  <!-- castle with rook towers -->
+  <g transform="translate(1010,150)">
+    <!-- main wall -->
+    <path d="M40 150 L40 90 L64 90 L64 74 L84 74 L84 90 L108 90 L108 150 Z" fill="url(#castleWall)"/>
+    <path d="M170 150 L170 78 L194 78 L194 58 L214 58 L214 78 L238 78 L238 150 Z" fill="url(#castleWall)"/>
+    <!-- big rook tower -->
+    <path d="M96 150 L96 30 L112 30 L112 14 L126 14 L126 30 L142 30 L142 14 L156 14 L156 30 L172 30 L172 150 Z" fill="url(#castleWall)"/>
+    <!-- right tall tower -->
+    <path d="M250 150 L250 56 L264 56 L264 40 L276 40 L276 56 L288 56 L288 40 L300 40 L300 56 L312 56 L312 150 Z" fill="url(#castleWall)"/>
+    <!-- conical roof -->
+    <path d="M118 16 L134 -26 L150 16 Z" fill="#1d0a30"/>
+    <circle cx="134" cy="-30" r="4" fill="#c084fc"/>
+    <!-- windows with glow -->
+    <g fill="#ffb347" filter="url(#glow)">
+      <rect x="126" y="56" width="12" height="20" rx="6"/>
+      <rect x="64" y="104" width="10" height="16" rx="5"/>
+      <rect x="188" y="100" width="10" height="16" rx="5"/>
+      <rect x="272" y="84" width="10" height="18" rx="5"/>
+    </g>
+    <circle cx="132" cy="70" r="30" fill="url(#lamp)" opacity="0.7"/>
+    <!-- gate -->
+    <path d="M76 150 L76 128 Q86 116 96 128 L96 150 Z" fill="#0b0316"/>
+    <circle cx="86" cy="138" r="12" fill="url(#lamp)" opacity="0.5"/>
+  </g>
+
+  <!-- ground hills -->
+  <path d="M0 356 C240 328 480 366 720 354 C960 342 1180 322 1440 344 L1440 420 L0 420 Z" fill="url(#ground)"/>
+  <path d="M0 356 C240 328 480 366 720 354 C960 342 1180 322 1440 344" stroke="#a855f7" stroke-width="2" fill="none" opacity="0.35"/>
+
+  <!-- fence -->
+  <g fill="#1b0a2b">
+    <rect x="474" y="330" width="4" height="46"/><rect x="504" y="326" width="4" height="46"/>
+    <rect x="534" y="328" width="4" height="46"/><rect x="564" y="330" width="4" height="46"/>
+    <rect x="594" y="332" width="4" height="46"/><rect x="468" y="342" width="134" height="4"/>
+    <rect x="468" y="356" width="134" height="4"/>
+  </g>
+
+  <!-- pumpkins -->
+  <use xlink:href="#pumpkinSm" transform="translate(700,300) scale(1.05)"/>
+  <use xlink:href="#pumpkinSm" transform="translate(806,324) scale(0.78)"/>
+  <use xlink:href="#pumpkinSm" transform="translate(900,336) scale(0.56)"/>
+  <use xlink:href="#pumpkinSm" transform="translate(440,326) scale(0.9)"/>
+
+  <!-- fog -->
+  <g fill="#c084fc" opacity="0.14" filter="url(#fogBlur)">
+    <ellipse cx="240" cy="386" rx="300" ry="30"/>
+    <ellipse cx="760" cy="398" rx="340" ry="28"/>
+    <ellipse cx="1260" cy="390" rx="280" ry="30"/>
+  </g>
+
+  <!-- floating embers -->
+  <g fill="#ffd166" filter="url(#glow)">
+    <circle cx="548" cy="236" r="3"/><circle cx="904" cy="204" r="2.4"/>
+    <circle cx="724" cy="238" r="2"/><circle cx="1320" cy="256" r="2.6"/>
+    <circle cx="612" cy="176" r="1.8"/><circle cx="1404" cy="300" r="2.2"/>
+  </g>
+</svg>
